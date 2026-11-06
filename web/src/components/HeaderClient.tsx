@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Menu, X } from 'lucide-react'
 
 export function HeaderShell({ children }: { children: ReactNode }) {
@@ -69,7 +70,9 @@ export function MobileMenu({ nav, account }: { nav: { label: string; href: strin
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
         <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
       </button>
-      {open && (
+      {/* Rendered into <body>: the header's backdrop blur would otherwise trap this
+          fixed panel inside the header once the page is scrolled */}
+      {open && createPortal(
         <div id="mobile-nav" className="fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-paper [animation:rv-fade_.25s_var(--ease-out-soft)]">
           <nav aria-label="Mobile" className="wrap flex flex-col py-4">
             {nav.map((n) => (
@@ -96,7 +99,8 @@ export function MobileMenu({ nav, account }: { nav: { label: string; href: strin
               )}
             </div>
           </nav>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )
