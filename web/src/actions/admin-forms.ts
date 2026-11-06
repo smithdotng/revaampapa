@@ -156,9 +156,7 @@ export async function saveHotel(_p: FormState, fd: FormData): Promise<FormState>
   if (textLength(description) < 10) e.description = 'Describe the hotel.'
   if (!str(fd, 'city')) e.city = 'Enter the city.'
   const commissionRate = num(fd, 'commissionRate') ?? 30
-  const voucherDiscountRate = num(fd, 'voucherDiscountRate') ?? 0
   if (commissionRate < 0 || commissionRate > 100) e.commissionRate = 'Use a percentage between 0 and 100.'
-  if (voucherDiscountRate < 0 || voucherDiscountRate > 100) e.voucherDiscountRate = 'Use a percentage between 0 and 100.'
   const rating = Math.max(0, Math.min(5, num(fd, 'rating') ?? 0))
 
   let hotel: any = null
@@ -179,7 +177,6 @@ export async function saveHotel(_p: FormState, fd: FormData): Promise<FormState>
       location: { address: str(fd, 'address'), city: str(fd, 'city'), state: str(fd, 'state'), country: str(fd, 'country') || 'Nigeria' },
       contactInfo: { phone: str(fd, 'phone'), email: str(fd, 'email'), website: str(fd, 'website') },
       commissionRate,
-      voucherDiscountRate,
       amenities: fd.getAll('amenities').map(String).filter((a) => a in AMENITIES),
       featured: fd.get('featured') === 'on',
       rating,

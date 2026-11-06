@@ -6,13 +6,17 @@ export const SITE = {
   legalName: 'Revacom Nigeria Limited',
   tagline: 'Aggregation, Promotions & Agency Platform',
   description:
-    'Real estate development across Africa: verified listings, a promoter network that earns on every deal, partner hotels with Room Voucher cashback, and project management for your build.',
+    'Real estate development across Africa: verified listings, a promoter network that earns on every deal, hotel room off-takes through the Premium Discount Scheme, and project management for your build.',
   url: process.env.BASE_URL || 'https://revaampapa.com',
   email: 'info@revaampapa.com',
   supportEmail: 'support@revaampapa.com',
   // TODO(Hugo): the current site shows a placeholder number. Replace with the real line.
   phone: '+234 800 000 0000',
   address: ['Suite 6, Block B', 'Ebitu Ukiwe Street, Jabi', 'Abuja, Nigeria'],
+  // Account for fees, deposits and off-take payments
+  bank: { bank: 'Fidelity Bank', name: 'Revacom Ltd', number: '5601419395' },
+  // Premium Discount Scheme applications go to Revacom's COO (per the hotel proposal)
+  schemeEmail: process.env.SCHEME_EMAIL || 'info@revacomnigeria.com',
   hours: [
     ['Monday – Friday', '9:00 – 18:00'],
     ['Saturday', '10:00 – 14:00'],
@@ -52,7 +56,7 @@ export const ROLES: Role[] = [
       'Introduce a buyer: 90% of the fee from the buyer, plus 50% from the seller',
       'Introduce a promoter: 70% residual income each time they earn',
       'Partner hotel onboarding: 30% of the commission',
-      'Room Voucher subscriber: 50% of the subscription fee',
+      'Hotel room off-takes: share 20% of the profit on lots you fund',
       'Business Partner referral: ₦10,000 · Sub-aggregator referral: ₦25,000',
     ],
     cta: { label: 'Become a promoter — free', href: '/promoter/register' },
@@ -110,37 +114,20 @@ export const ROLES: Role[] = [
     group: 'earn',
   },
   {
-    slug: 'room-voucher',
-    name: 'Room Voucher Subscriber',
-    short: 'Room Voucher',
-    summary: 'Discounted rates at every listed hotel, paid back to you as cashback after the stay.',
-    figure: 'Cashback',
-    figureLabel: 'on every registered stay',
-    benefits: [
-      'One membership covers the whole Revaamp hotel directory',
-      'Your discount is paid to you as cashback, not held as credit',
-      'Register the stay before check-in — that registration is the claim',
-      'Book with the hotel as normal; no booking fees',
-      'Track every stay and payout in your subscriber dashboard',
-    ],
-    cta: { label: 'Subscribe to the Room Voucher', href: '/voucher/register' },
-    group: 'hotels',
-  },
-  {
     slug: 'partner-hotel',
     name: 'Partner Hotel',
     short: 'Partner hotel',
-    summary: 'List your hotel and get your rooms off-taken by Revaamp.',
-    figure: 'Off-take',
-    figureLabel: 'your rooms taken up by Revaamp',
+    summary: 'Join the Premium Discount Scheme: rooms taken up in advance, working capital upfront, marketing across Africa.',
+    figure: '40%',
+    figureLabel: 'of your room rate paid upfront',
     benefits: [
-      'Get your rooms off-taken by Revaamp — not just listed and left',
-      'Published on the Revaamp hotel directory',
-      'Marketed by promoters and business partners across Africa',
-      'Corporate, conference and relocation demand from our partners',
-      'Featured placement available',
+      'Revaamp partners off-take an agreed number of rooms for an agreed number of days, paying 40% of your daily rate in advance',
+      'You rent the rooms to your guests and guests from our marketing; gross profit is shared 80% to you, 20% to partners',
+      'Your advert shared by Business Partners and Promoters through referral links, WhatsApp, Facebook, Instagram, X and QR codes',
+      'Listed on the Revaamp hotel directory',
+      '₦250,000 refundable caution deposit, or a bank guarantee for off-takes above ₦1,000,000',
     ],
-    cta: { label: 'List your hotel', href: '/partner-hotel/register' },
+    cta: { label: 'Join the scheme', href: '/partner-hotel/register' },
     group: 'hotels',
   },
   {
@@ -215,15 +202,18 @@ export const FAQ: { q: string; a: string }[] = [
     a: 'Income from the Revaamp Agency Scheme carries a 10% administrative fee. All other programme income carries 3.5%.',
   },
   {
-    q: 'How does Room Voucher cashback work?',
-    a: 'Subscribe, then register your stay against a listed hotel before you check in. Book and pay the hotel as normal. Once the stay is confirmed, we pay your discount to you as cashback. A stay that was never registered can’t be claimed afterwards.',
+    q: 'How does the Premium Discount Scheme work for hotels?',
+    a: 'Revacom signs a sales and marketing agreement with the hotel on behalf of Revaamp Business Partners and Promoters. They take up an agreed number of rooms for an agreed number of days, paying the hotel 40% of its daily rate in advance, and market the hotel to their networks. The hotel rents the rooms out and the gross profit is shared, usually 80% to the hotel and 20% to the partners. For example, on a ₦100,000 room the hotel receives ₦40,000 upfront and keeps ₦48,000 of the ₦60,000 profit.',
+  },
+  {
+    q: 'What does a hotel need to join?',
+    a: 'A refundable caution deposit of ₦250,000, or an irrevocable payment instruction or bank guarantee for each off-take worth more than ₦1,000,000. Apply with the number of rooms for daily off-take, your daily room rate and the off-take period you want, and Revacom sends a formal Offer Letter.',
   },
 ]
 
 export const NAV = [
   { label: 'Properties', href: '/properties' },
   { label: 'Hotels', href: '/hotels' },
-  { label: 'Room Voucher', href: '/voucher/register' },
   { label: 'Projects', href: '/projects' },
   { label: 'How it works', href: '/how-it-works' },
   { label: 'Blog', href: '/blog' },

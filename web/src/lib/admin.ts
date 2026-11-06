@@ -33,7 +33,7 @@ export const PENDING = {
   solicitor: { 'partnerProfile.isActive': { $ne: true }, isSuspended: { $ne: true } },
   hbh: { 'hectareProfile.isActive': { $ne: true }, 'hectareProfile.rejectionReason': { $in: [null, ''] } },
   partnerHotel: { 'partnerProfile.isActive': false, isSuspended: { $ne: true } },
-  voucher: { 'subscription.status': 'pending', isSuspended: { $ne: true } },
+  offtake: { status: 'pending' },
   withdrawal: { status: 'pending' },
   inquiry: { status: 'new' },
   project: { status: 'pending_approval' },
@@ -43,7 +43,7 @@ const count = (m: any, q: object) => m.countDocuments(q).catch(() => 0) as Promi
 
 /** Work waiting on the admin, shown as badges in the sidebar and on the overview. */
 export const adminCounts = cache(async () => {
-  const [property, promoter, partner, subscriber, architect, solicitor, hbh, partnerHotel, voucher, withdrawal, inquiry, project] = await Promise.all([
+  const [property, promoter, partner, subscriber, architect, solicitor, hbh, partnerHotel, offtake, withdrawal, inquiry, project] = await Promise.all([
     count(Models.Property, PENDING.property),
     count(Models.User, PENDING.promoter),
     count(Models.User, PENDING.partner),
@@ -52,12 +52,12 @@ export const adminCounts = cache(async () => {
     count(Models.Solicitor, PENDING.solicitor),
     count(Models.HectareSolicitor, PENDING.hbh),
     count(Models.PartnerHotel, PENDING.partnerHotel),
-    count(Models.VoucherSubscriber, PENDING.voucher),
+    count(Models.OfftakeCommitment, PENDING.offtake),
     count(Models.Withdrawal, PENDING.withdrawal),
     count(Models.Inquiry, PENDING.inquiry),
     count(Models.Project, PENDING.project),
   ])
-  return { property, promoter, partner, subscriber, professionals: architect + solicitor + hbh, architect, solicitor, hbh, partnerHotel, voucher, withdrawal, inquiry, project }
+  return { property, promoter, partner, subscriber, professionals: architect + solicitor + hbh, architect, solicitor, hbh, partnerHotel, offtake, withdrawal, inquiry, project }
 })
 
 export type AdminCounts = Awaited<ReturnType<typeof adminCounts>>

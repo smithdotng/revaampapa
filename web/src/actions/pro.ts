@@ -59,15 +59,3 @@ export async function submitAssessment(_p: FormState, fd: FormData): Promise<For
   await setNotice('success', 'Structural assessment report submitted.')
   redirect(`/architect/assessment/${id}`)
 }
-
-export async function cancelReservation(id: string) {
-  const v = await requireRole('voucher_subscriber')
-  const r = await Models.RoomVoucherReservation.findOne({ _id: id, subscriber: v.id })
-  if (!r || !['registered', 'confirmed'].includes(r.status)) return { error: 'This reservation can no longer be cancelled.' }
-  r.status = 'cancelled'
-  r.cancelledAt = new Date()
-  await r.save()
-  revalidatePath('/voucher', 'layout')
-  await setNotice('success', `Reservation ${r.reference} cancelled.`)
-  return { ok: true }
-}

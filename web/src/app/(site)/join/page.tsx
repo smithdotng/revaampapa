@@ -4,13 +4,13 @@ import { ROLES } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Join Revaamp — compare every role',
-  description: 'Nine ways to work with Revaamp: what each role earns, what it costs, and who it’s for.',
+  description: 'Eight ways to work with Revaamp: what each role earns, what it costs, and who it’s for.',
 }
 
 const GROUPS: { key: string; title: string; text: string }[] = [
   { key: 'earn', title: 'Earn from introductions', text: 'Share listings, bring buyers and grow a network.' },
   { key: 'property', title: 'Own or build property', text: 'List what you own, or build with milestone-based payments.' },
-  { key: 'hotels', title: 'Hotels and travel', text: 'Fill your rooms, or get cashback on your stays.' },
+  { key: 'hotels', title: 'Hotels and travel', text: 'Working capital for your hotel through the Premium Discount Scheme.' },
   { key: 'professional', title: 'Legal and design professionals', text: 'Bring your practice into the Revaamp pipeline.' },
 ]
 

@@ -13,7 +13,6 @@ const SOURCES: [string, UserType | 'user'][] = [
   ['HectareSolicitor', 'hectare_solicitor'],
   ['Architect', 'architect'],
   ['PartnerHotel', 'partner_hotel'],
-  ['VoucherSubscriber', 'voucher_subscriber'],
 ]
 
 function safeNext(next: string) {

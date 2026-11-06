@@ -39,7 +39,7 @@ export default async function AdminHotels({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <DashHeader title="Hotels" intro="Hotels promoters can share and Room Voucher subscribers can book. Approved partner hotels are added here automatically."
+      <DashHeader title="Hotels" intro="Hotels promoters share with their referral links. Approved Premium Discount Scheme hotels are added here automatically."
         actions={<Link href="/superadmin/hotels/add" className="btn btn-primary">Add a hotel</Link>} />
       <Tabs items={[
         { label: 'All', href: tab(''), active: !sp.status, count: all },
@@ -50,7 +50,7 @@ export default async function AdminHotels({ searchParams }: { searchParams: Prom
       <Filters search="Search name, city or state" />
       <Panel pad={false}>
         {list.length === 0 ? <EmptyState title="No hotels match" body="Add a hotel, or approve a partner hotel application." action={<Link href="/superadmin/hotels/add" className="btn btn-primary">Add a hotel</Link>} /> : (
-          <Table head={['Hotel', 'Commission', 'Voucher', 'Bookings', 'Status', '']}>
+          <Table head={['Hotel', 'Commission', 'Bookings', 'Status', '']}>
             {list.map((h) => {
               const cover = (h.images || []).find((i: any) => i.isPrimary) || h.images?.[0]
               return (
@@ -66,7 +66,6 @@ export default async function AdminHotels({ searchParams }: { searchParams: Prom
                     </div>
                   </td>
                   <td className="whitespace-nowrap">{h.commissionRate ?? 0}%</td>
-                  <td className="whitespace-nowrap">{h.voucherDiscountRate ? `${h.voucherDiscountRate}% off` : '—'}</td>
                   <td>{h.totalBookings || 0}</td>
                   <td><StatusPill status={h.isActive ? 'active' : 'inactive'} label={h.isActive ? 'Listed' : 'Hidden'} /><p className="mt-1 text-xs text-muted">Added {formatDate(h.createdAt)}</p></td>
                   <td>

@@ -13,7 +13,7 @@ export async function EarnOverview({ role }: { role: EarnRole }) {
   const base = earnBase(role)
   const me = v.doc._id
   const clickQuery = role === 'business_partner' ? { $or: [{ promoter: me }, { businessPartner: me }] } : { promoter: me }
-  const [links, propertyClicks, hotelClicks, referralClicks, leads, recentLeads, topPromos, promoters, partners, hotelsIntroduced, hotelsOnboarded, vouchers] = await Promise.all([
+  const [links, propertyClicks, hotelClicks, referralClicks, leads, recentLeads, topPromos, promoters, partners, hotelsIntroduced, hotelsOnboarded, offtakeLots] = await Promise.all([
     referralLinks(v),
     Models.ClickTracking.countDocuments({ promoter: me }),
     Models.HotelClick.countDocuments(clickQuery),
@@ -25,7 +25,7 @@ export async function EarnOverview({ role }: { role: EarnRole }) {
     Models.Referral.countDocuments({ referrer: me, type: 'business_partner', referred: { $exists: true } }),
     Models.HotelPartner.countDocuments({ promoter: me }),
     Models.PartnerHotel.countDocuments({ 'partnerProfile.onboardedByPromoter': me }),
-    Models.VoucherSubscriber.countDocuments({ 'referral.referredBy': me }),
+    Models.OfftakeCommitment.find({ partner: me, status: 'confirmed' }).select('lots').lean().then((r: any[]) => r.reduce((t, x) => t + (x.lots || 0), 0)).catch(() => 0),
   ])
   const w = wallet(v.doc)
   const totalClicks = propertyClicks + hotelClicks + referralClicks
@@ -33,8 +33,7 @@ export async function EarnOverview({ role }: { role: EarnRole }) {
   const linkCards = [
     { title: 'Recruit promoters', earn: '70% residual income', url: links.promoter, linkType: 'referral', msg: 'Join me on RevaampAPA and earn up to 90% of the agency fee sharing verified property. Free to join:' },
     { title: 'Bring business partners', earn: role === 'business_partner' ? '20% of their admin fee' : '₦10,000 each', url: links.businessPartner, linkType: 'business_partner', msg: 'Become a RevaampAPA Business Partner — supply contracts, white-label tools and every promoter income stream:' },
-    { title: 'Sign up Room Voucher subscribers', earn: '50% of the subscription', url: links.voucher, linkType: 'voucher', msg: 'Get cashback on hotel stays across the Revaamp directory with one Room Voucher membership:' },
-    { title: 'Onboard partner hotels', earn: '30% of the hotel commission', url: links.hotel, linkType: 'hotel', msg: 'List your hotel on RevaampAPA and get your rooms off-taken by Revaamp:' },
+    { title: 'Onboard partner hotels', earn: '30% of the hotel commission', url: links.hotel, linkType: 'hotel', msg: 'Join the Revaamp Premium Discount Scheme: get rooms off-taken in advance, immediate working capital, and promotion across Africa:' },
   ]
 
   return (
@@ -64,7 +63,7 @@ export async function EarnOverview({ role }: { role: EarnRole }) {
           ))}
         </div>
         <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 text-center sm:grid-cols-4">
-          {[[promoters, 'Promoters referred'], [partners, 'Partners referred'], [vouchers, 'Voucher subscribers'], [hotelsIntroduced + hotelsOnboarded, 'Hotels introduced']].map(([n, l]) => (
+          {[[promoters, 'Promoters referred'], [partners, 'Partners referred'], [offtakeLots, 'Off-take lots held'], [hotelsIntroduced + hotelsOnboarded, 'Hotels introduced']].map(([n, l]) => (
             <div key={l as string}><dd className="font-display text-2xl font-semibold">{n as number}</dd><dt className="text-xs text-muted">{l}</dt></div>
           ))}
         </dl>

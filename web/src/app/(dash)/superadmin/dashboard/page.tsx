@@ -18,14 +18,14 @@ export default async function AdminDashboard() {
   const sixMonthsAgo = new Date()
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6, 1)
 
-  const [c, live, totalProps, owners, promoters, partners, voucherActive, completed, recentProps, recentInquiries, bids] = await Promise.all([
+  const [c, live, totalProps, owners, promoters, partners, liveOfftakes, completed, recentProps, recentInquiries, bids] = await Promise.all([
     adminCounts(),
     Models.Property.countDocuments({ verificationStatus: 'verified', status: 'available' }),
     Models.Property.countDocuments(),
     Models.User.countDocuments({ userType: 'property_owner' }),
     Models.User.countDocuments({ userType: 'promoter' }),
     Models.User.countDocuments({ userType: 'business_partner' }),
-    Models.VoucherSubscriber.countDocuments({ 'subscription.status': 'active', isSuspended: { $ne: true } }),
+    Models.Offtake.countDocuments({ status: { $in: ['open', 'funded', 'running'] } }),
     Models.Transaction.find({ paymentStatus: 'completed' }).select('commissionSplit.platform.amount transactionDate').lean(),
     Models.Property.find().populate('owner', 'name').sort('-createdAt').limit(6).lean(),
     Models.Inquiry.find().populate('property', 'title slug').sort('-createdAt').limit(5).lean(),
@@ -40,7 +40,7 @@ export default async function AdminDashboard() {
     { n: c.withdrawal, label: 'Withdrawals to pay', href: '/superadmin/withdrawals?status=pending' },
     { n: c.professionals, label: 'Professional applications', href: '/superadmin/professionals' },
     { n: c.partnerHotel, label: 'Partner hotel applications', href: '/superadmin/partner-hotels?status=pending' },
-    { n: c.voucher, label: 'Room Voucher subscriptions to activate', href: '/superadmin/voucher-subscribers?status=pending' },
+    { n: c.offtake, label: 'Off-take payments to confirm', href: '/superadmin/offtakes' },
     { n: c.promoter, label: 'Promoters awaiting approval', href: '/superadmin/promoters?status=pending' },
     { n: c.subscriber, label: 'Bank guarantees to review', href: '/superadmin/project-subscribers?status=guarantee' },
     { n: c.project, label: 'Projects awaiting approval', href: '/superadmin/projects?status=pending_approval' },
@@ -64,7 +64,7 @@ export default async function AdminDashboard() {
         <Stat label="Live listings" value={live.toLocaleString('en-NG')} hint={`${totalProps.toLocaleString('en-NG')} in total`} accent />
         <Stat label="Platform revenue" value={naira(revenue, { compact: true })} hint="From completed deals" />
         <Stat label="Promoters & partners" value={(promoters + partners).toLocaleString('en-NG')} hint={`${promoters} promoters · ${partners} partners`} />
-        <Stat label="Property owners" value={owners.toLocaleString('en-NG')} hint={`${voucherActive} active Room Vouchers`} />
+        <Stat label="Property owners" value={owners.toLocaleString('en-NG')} hint={`${liveOfftakes} room off-take${liveOfftakes === 1 ? '' : 's'} under way`} />
       </StatGrid>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_1fr]">

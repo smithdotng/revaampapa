@@ -5,7 +5,7 @@ import { updateSession, type UserType } from '@/lib/session'
 import { type FormState, str, formValues } from '@/lib/form'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const ALL: UserType[] = ['property_owner', 'promoter', 'business_partner', 'project_subscriber', 'solicitor', 'hectare_solicitor', 'architect', 'voucher_subscriber', 'superadmin']
+const ALL: UserType[] = ['property_owner', 'promoter', 'business_partner', 'project_subscriber', 'solicitor', 'hectare_solicitor', 'architect', 'superadmin']
 
 function profileKey(type: UserType) {
   return type === 'promoter' ? 'promoterProfile' : type === 'business_partner' ? 'businessPartnerProfile' : null
@@ -50,9 +50,6 @@ export async function updateProfile(_p: FormState, fd: FormData): Promise<FormSt
     case 'architect':
       doc.firm = str(fd, 'firm') || doc.firm
       doc.territory = str(fd, 'territory')
-      break
-    case 'voucher_subscriber':
-      doc.location = { city: str(fd, 'city'), state: str(fd, 'state'), country: str(fd, 'country') || 'Nigeria' }
       break
   }
   try {

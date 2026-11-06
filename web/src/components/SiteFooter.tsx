@@ -19,8 +19,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ['Become a promoter', '/promoter/register'],
       ['List your property', '/register'],
       ['Business partner', '/business-partner/register'],
-      ['List your hotel', '/partner-hotel/register'],
-      ['Room Voucher', '/voucher/register'],
+      ['Hotels: Premium Discount Scheme', '/partner-hotel/register'],
     ],
   },
   {

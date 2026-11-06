@@ -156,6 +156,31 @@ const partnerHotelSchema = new mongoose.Schema({
         }
     },
 
+    // ============= PREMIUM DISCOUNT SCHEME =============
+    // What the hotel proposes for room off-take, and how it secures payment.
+    discountScheme: {
+        roomsPerDay: { type: Number, default: 0 },
+        dailyRate: { type: Number, default: 0 },
+        offtakeDays: { type: Number, default: 0 },
+        // ₦250,000 refundable caution deposit, or a guarantee per off-take above ₦1,000,000
+        guarantee: {
+            type: String,
+            enum: ['deposit', 'bank_guarantee', 'payment_instruction'],
+            default: 'deposit'
+        },
+        depositAmount: { type: Number, default: 250000 },
+        depositStatus: {
+            type: String,
+            enum: ['not_applicable', 'pending', 'confirmed', 'refunded'],
+            default: 'pending'
+        },
+        depositReference: String,
+        depositProof: String,
+        depositConfirmedAt: Date,
+        depositConfirmedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        termsAccepted: { type: Boolean, default: false },
+        termsAcceptedAt: Date
+    },
     // ============= PRICING (fields reserved — no amounts wired yet) =============
     // Superadmin can set these later without a schema change.
     pricing: {

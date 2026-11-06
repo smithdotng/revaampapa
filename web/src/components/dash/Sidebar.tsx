@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import {
   Home, Building2, Link2, Hotel, Handshake, Inbox, ChartColumn, Wallet, Gavel, Settings, Plus, Shield,
   CreditCard, CalendarDays, LogOut, ArrowUpRight, Menu, X, FileText, Megaphone, Briefcase, Users, HardHat,
-  Ticket, Receipt, UserRound,
+  Ticket, Receipt, UserRound, KeyRound,
 } from 'lucide-react'
 import type { NavItem } from '@/lib/roles'
 
@@ -14,7 +14,7 @@ const ICONS = {
   home: Home, building: Building2, link: Link2, hotel: Hotel, handshake: Handshake, inbox: Inbox, chart: ChartColumn,
   wallet: Wallet, gavel: Gavel, settings: Settings, plus: Plus, shield: Shield, card: CreditCard, calendar: CalendarDays,
   file: FileText, megaphone: Megaphone, briefcase: Briefcase, users: Users, hardhat: HardHat, ticket: Ticket, receipt: Receipt,
-  user: UserRound,
+  user: UserRound, key: KeyRound,
 } as const
 
 function isActive(path: string, item: NavItem) {

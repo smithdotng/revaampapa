@@ -22,7 +22,7 @@ export function wallet(doc: any) {
   }
 }
 
-/** The code partner-hotel and voucher registrations resolve back to this account. */
+/** The code partner-hotel registrations resolve back to this account. */
 export async function ensureUniqueLink(v: Viewer): Promise<string> {
   const key = v.type === 'business_partner' ? 'businessPartnerProfile' : 'promoterProfile'
   const doc = v.doc
@@ -41,7 +41,6 @@ export async function referralLinks(v: Viewer) {
   return {
     promoter: `${b}/referral/track/PROMO-${v.id}`,
     businessPartner: `${b}/business-partner/register?ref=${v.id}`,
-    voucher: `${b}/voucher/register?ref=${v.id}`,
     hotel: `${b}/partner-hotel/register?ref=${code}`,
   }
 }

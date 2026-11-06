@@ -445,91 +445,6 @@ export async function deleteHotel(fd: FormData): Promise<AdminResult> {
   redirect('/superadmin/hotels')
 }
 
-/* ───────────────────────── Room Voucher ───────────────────────── */
-
-export async function activateVoucherSubscriber(fd: FormData): Promise<AdminResult> {
-  const { doc: s, err } = await load(Models.VoucherSubscriber, fd, 'subscriber')
-  if (!s) return err!
-  const v = await requireAdmin()
-  const months = parseInt(str(fd, 'months'), 10)
-  const now = new Date()
-  s.subscription.status = 'active'
-  s.subscription.startedAt = s.subscription.startedAt || now
-  s.subscription.activatedAt = now
-  s.subscription.activatedBy = v.id
-  if (months > 0) {
-    const exp = new Date(now)
-    exp.setMonth(exp.getMonth() + months)
-    s.subscription.expiresAt = exp
-  } else {
-    s.subscription.expiresAt = undefined
-  }
-  s.isSuspended = false
-  s.suspensionReason = undefined
-  await s.save()
-  const emailed = await sendLegacyEmail('sendVoucherSubscriptionActivatedEmail', s)
-  refresh('/superadmin/voucher-subscribers')
-  return ok(`${s.name}’s Room Voucher is active.${emailed ? ' We’ve emailed them.' : ''}`)
-}
-
-export async function suspendVoucherSubscriber(fd: FormData): Promise<AdminResult> {
-  const { doc: s, err } = await load(Models.VoucherSubscriber, fd, 'subscriber')
-  if (!s) return err!
-  const reason = str(fd, 'reason') || 'Suspended by administrator'
-  s.isSuspended = true
-  s.suspensionReason = reason
-  s.suspendedAt = new Date()
-  s.subscription.status = 'cancelled'
-  s.subscription.cancelledAt = new Date()
-  s.subscription.cancellationReason = reason
-  await s.save()
-  refresh('/superadmin/voucher-subscribers')
-  return ok('Subscription suspended.')
-}
-
-export async function setReservationStatus(fd: FormData): Promise<AdminResult> {
-  const { doc: r, err } = await load(Models.RoomVoucherReservation, fd, 'reservation')
-  if (!r) return err!
-  const status = str(fd, 'status')
-  if (!['registered', 'confirmed', 'stayed', 'cancelled', 'no_show'].includes(status)) return fail('Unknown status.')
-  r.status = status
-  if (status === 'confirmed') r.confirmedAt = new Date()
-  if (status === 'stayed') r.stayedAt = new Date()
-  if (status === 'cancelled') r.cancelledAt = new Date()
-  // The model voids cashback on cancelled / no_show
-  await r.save()
-  refresh('/superadmin/voucher-reservations')
-  return ok('Reservation updated.')
-}
-
-export async function setReservationCashback(fd: FormData): Promise<AdminResult> {
-  const { doc: r, err } = await load(Models.RoomVoucherReservation, fd, 'reservation')
-  if (!r) return err!
-  const v = await requireAdmin()
-  const cashbackStatus = str(fd, 'cashbackStatus')
-  if (!['pending', 'approved', 'paid', 'void'].includes(cashbackStatus)) return fail('Unknown cashback status.')
-  if (cashbackStatus === 'approved') {
-    r.cashbackApprovedAt = new Date()
-    r.cashbackApprovedBy = v.id
-  }
-  if (cashbackStatus === 'paid') {
-    r.cashbackPaidAt = new Date()
-    r.cashbackPaidBy = v.id
-    const ref = str(fd, 'reference')
-    if (ref) r.cashbackPaymentReference = ref
-  }
-  r.cashbackStatus = cashbackStatus
-  await r.save()
-  let emailed = false
-  if (cashbackStatus === 'paid') {
-    await r.populate('subscriber', 'name email subscriberCode')
-    await r.populate('hotel', 'name slug')
-    if (r.subscriber) emailed = await sendLegacyEmail('sendVoucherCashbackPaidEmail', r.subscriber, r)
-  }
-  refresh('/superadmin/voucher-reservations')
-  return ok(`Cashback marked ${cashbackStatus}.${emailed ? ' The subscriber has been emailed.' : ''}`)
-}
-
 /* ───────────────────────── Money ───────────────────────── */
 
 export async function processWithdrawal(fd: FormData): Promise<AdminResult> {
@@ -785,4 +700,28 @@ export async function addInquiryNoteAdmin(fd: FormData): Promise<AdminResult> {
   await q.save()
   refresh(`/superadmin/inquiries/${q._id}`)
   return ok('Note added.')
+}
+
+/* ───────────────────────── Premium Discount Scheme ───────────────────────── */
+
+export async function setPartnerDeposit(fd: FormData): Promise<AdminResult> {
+  const { doc: p, err } = await load(Models.PartnerHotel, fd, 'partner hotel')
+  if (!p) return err!
+  const v = await requireAdmin()
+  const status = str(fd, 'status')
+  if (!['confirmed', 'refunded', 'pending'].includes(status)) return fail('Unknown status.')
+  if (!p.discountScheme) p.discountScheme = {}
+  p.discountScheme.depositStatus = status
+  if (str(fd, 'reference')) p.discountScheme.depositReference = str(fd, 'reference')
+  if (status === 'confirmed') {
+    p.discountScheme.depositConfirmedAt = new Date()
+    p.discountScheme.depositConfirmedBy = v.id
+  }
+  await p.save()
+  if (status === 'confirmed') {
+    await notify(p.email, 'Caution deposit received', 'Caution deposit received',
+      `<p>Hello ${esc(p.name)},</p><p>We’ve received the ₦${(p.discountScheme.depositAmount || 250000).toLocaleString('en-NG')} refundable caution deposit for <strong>${esc(p.hotelName)}</strong> under the Revaamp Premium Discount Scheme. Thank you.</p>`)
+  }
+  refresh('/superadmin/partner-hotels')
+  return ok(status === 'confirmed' ? 'Deposit marked as received.' : status === 'refunded' ? 'Deposit marked as refunded.' : 'Deposit set back to pending.')
 }

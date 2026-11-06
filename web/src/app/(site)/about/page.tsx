@@ -8,7 +8,7 @@ const VALUES = [
   ['Trust and transparency', 'Every listing is verified before it’s published, and every commission is tracked against your account.'],
   ['Excellence', 'From property verification to project delivery, we hold the work to a high standard.'],
   ['Partnership', 'Owners, promoters, hotels and professionals grow together — the platform only works when they all earn.'],
-  ['Innovation', 'Room Voucher cashback, milestone-based building and white-label tools are built for how people across Africa actually transact.'],
+  ['Innovation', 'The Premium Discount Scheme, milestone-based building and white-label tools are built for how people across Africa actually transact.'],
 ]
 
 export default async function AboutPage() {

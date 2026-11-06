@@ -16,8 +16,6 @@ export function modelFor(type: UserType): AnyModel {
       return Models.HectareSolicitor
     case 'architect':
       return Models.Architect
-    case 'voucher_subscriber':
-      return Models.VoucherSubscriber
     default:
       return Models.User
   }

@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { MapPin, Star, Phone, Mail, Globe, Check } from 'lucide-react'
 import { getHotel } from '@/lib/data'
-import { getSession } from '@/lib/session'
 import { place, stripHtml, AMENITIES } from '@/lib/format'
 import { cleanHtml } from '@/lib/sanitize'
 import { Gallery } from '@/components/Gallery'
@@ -19,10 +18,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function HotelPage({ params }: { params: Params }) {
   const { slug } = await params
-  const [h, session] = await Promise.all([getHotel(slug), getSession()])
+  const h = await getHotel(slug)
   if (!h) notFound()
-  const subscriber = !!session?.data.voucherMode || session?.data.userType === 'voucher_subscriber'
-  const rate = h.voucherDiscountRate
 
   return (
     <>
@@ -58,21 +55,6 @@ export default async function HotelPage({ params }: { params: Params }) {
         </div>
 
         <aside className="grid gap-4 lg:sticky lg:top-24 lg:self-start">
-          {rate > 0 && (
-            <div className="rounded-[var(--radius-lg)] bg-lagoon p-6 text-white">
-              <p className="text-sm text-white/65">Room Voucher cashback</p>
-              <p className="font-display text-5xl font-semibold tracking-tight">{rate}%</p>
-              <p className="mt-2 text-white/75">of your room cost, paid back after a stay you register before check-in.</p>
-              {subscriber ? (
-                <Link href={`/voucher/reserve/${h.slug}`} className="btn btn-light mt-6 w-full">Register my stay</Link>
-              ) : (
-                <div className="mt-6 grid gap-2">
-                  <Link href="/voucher/register" className="btn btn-light w-full">Subscribe to claim cashback</Link>
-                  <Link href="/hotels" className="btn btn-ghost-light w-full">I’m already a subscriber</Link>
-                </div>
-              )}
-            </div>
-          )}
           <div className="rounded-[var(--radius-lg)] border border-line bg-white p-6">
             <h2 className="t-3">Book with the hotel</h2>
             <p className="mt-1 text-sm text-muted">Revaamp doesn’t charge booking fees. Contact the hotel directly.</p>
@@ -82,6 +64,12 @@ export default async function HotelPage({ params }: { params: Params }) {
               {h.contactInfo.website && <li><a href={h.contactInfo.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 break-all hover:text-teal-ink"><Globe className="size-5 shrink-0 text-muted" aria-hidden />{h.contactInfo.website.replace(/^https?:\/\//, '')}</a></li>}
               {!h.contactInfo.phone && !h.contactInfo.email && !h.contactInfo.website && <li className="text-muted">Contact details coming soon. Email info@revaampapa.com to book.</li>}
             </ul>
+          </div>
+          <div className="rounded-[var(--radius-lg)] bg-lagoon p-6 text-white">
+            <p className="text-sm text-white/65">Revaamp Premium Discount Scheme</p>
+            <p className="mt-1 text-lg font-semibold">This hotel partners with Revaamp</p>
+            <p className="mt-2 text-white/75">Revaamp Business Partners and Promoters market it with their referral links and share in its room off-takes.</p>
+            <Link href="/join#business-partner" className="btn btn-light mt-5 w-full">Earn as a partner</Link>
           </div>
         </aside>
       </div>

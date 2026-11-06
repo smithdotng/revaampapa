@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Faq } from '@/components/Faq'
 import { FAQ } from '@/lib/site'
 
-export const metadata: Metadata = { title: 'How it works', description: 'How buyers, owners, promoters, hotels and Room Voucher subscribers use RevaampAPA.' }
+export const metadata: Metadata = { title: 'How it works', description: 'How buyers, owners, promoters, business partners and hotels use RevaampAPA.' }
 
 type Track = { id: string; label: string; title: string; steps: [string, string][]; note?: React.ReactNode; cta: [string, string] }
 
@@ -37,22 +37,24 @@ const TRACKS: Track[] = [
     cta: ['Become a promoter — free', '/promoter/register'],
   },
   {
-    id: 'hotels', label: 'Partner hotels', title: 'Get your rooms off-taken by Revaamp',
+    id: 'hotels', label: 'Partner hotels', title: 'The Premium Discount Scheme: working capital for your hotel',
     steps: [
-      ['Apply', 'Submit your hotel with photos, room types and rates. We verify your CAC registration and operating licence.'],
-      ['Go live', 'Approved hotels are published to the Revaamp directory and marketed by promoters and business partners across Africa.'],
-      ['Fill rooms', 'Revaamp off-takes your rooms and the network fills them. We keep you updated by email — there’s no account to manage.'],
+      ['Apply', 'Tell us the number of rooms for daily off-take, your daily room rate and the off-take period you want. Revacom sends a formal Offer Letter.'],
+      ['Get paid upfront', 'Revaamp Business Partners and Promoters take up those rooms for the agreed days, paying you 40% of the daily rate in advance. They share your advert with their networks through referral links and QR codes.'],
+      ['Share the profit', 'You rent the rooms to your regular guests and guests from our marketing. Gross profit is shared, usually 80% to the hotel and 20% to the partners. On a ₦100,000 room you receive ₦40,000 upfront plus ₦48,000 of the ₦60,000 profit.'],
     ],
-    cta: ['List your hotel', '/partner-hotel/register'],
+    note: 'Hotels pay a refundable ₦250,000 caution deposit, or give an irrevocable payment instruction or bank guarantee for each off-take worth more than ₦1,000,000.',
+    cta: ['Join the Premium Discount Scheme', '/partner-hotel/register'],
   },
   {
-    id: 'voucher', label: 'Room Voucher', title: 'Stay at listed hotels, get cashback',
+    id: 'offtakes', label: 'Room off-takes', title: 'Fund hotel room off-takes and share the profit',
     steps: [
-      ['Subscribe', 'We issue your membership number once your subscription is active.'],
-      ['Register before you go', 'Choose a hotel, check its cashback rate and register your dates. A stay that wasn’t registered can’t be claimed later.'],
-      ['Stay, then get paid', 'Book and pay the hotel as normal. After the stay is confirmed, we pay your discount back as cashback.'],
+      ['Pick an off-take', 'Each off-take is split into lots. Your dashboard shows the hotel, the rooms, the days and what one lot costs.'],
+      ['Fund your lots', 'Pay for the lots you want by bank transfer and add the reference. Your share of the advance goes to the hotel at 40% of its room rate.'],
+      ['Market and earn', 'Share the hotel with your referral links. When the off-take period ends, your advance comes back with your share of the partners’ 20% of the profit, credited to your wallet.'],
     ],
-    cta: ['Subscribe to the Room Voucher', '/voucher/register'],
+    note: 'Open to Revaamp promoters and business partners.',
+    cta: ['Become a promoter — free', '/promoter/register'],
   },
 ]
 

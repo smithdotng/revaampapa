@@ -11,7 +11,7 @@ import 'nodemailer'
 /**
  * Data layer.
  *
- * The Mongoose models (password hashing, code generators, cashback hooks)
+ * The Mongoose models (password hashing, code generators, slug hooks)
  * and the email templates live in ./legacy as plain CommonJS, unchanged from
  * the Express app. They're loaded with Node's own `require` so they share
  * this process's mongoose instance and module cache (no duplicate model
@@ -98,8 +98,8 @@ export const Models = {
   get HectareSolicitor() { return model('HectareSolicitor') },
   get Architect() { return model('Architect') },
   get PartnerHotel() { return model('PartnerHotel') },
-  get VoucherSubscriber() { return model('VoucherSubscriber') },
-  get RoomVoucherReservation() { return model('RoomVoucherReservation') },
+  get Offtake() { return model('Offtake') },
+  get OfftakeCommitment() { return model('OfftakeCommitment') },
   get Promotion() { return model('Promotion') },
   get Interest() { return model('Interest') },
   get Referral() { return model('Referral') },

@@ -17,7 +17,7 @@ parent folder is no longer needed to serve the site.
 
 ## What's here
 
-**Public:** home, properties, hotels (with Room Voucher cashback), blog,
+**Public:** home, properties, hotels, the Premium Discount Scheme application for hotels, blog,
 projects, how it works, about, contact, join, terms / privacy / cookies, sign
 in / out, forgot / reset password, registration for all nine roles, tracking
 links (`/r/:code`, `/referral/track/:code`, `/hotels/track/:hotelId/:code`),
@@ -29,11 +29,10 @@ links (`/r/:code`, `/referral/track/:code`, `/hotels/track/:hotelId/:code`),
 | Account | Pages |
 | --- | --- |
 | Property owner `/property-owner` | overview, add / edit / delete property, pay verification fee, enquiries (reply, notes, archive), earnings, settings |
-| Promoter `/promoter`, business partner `/business-partner` | overview, tracked property and hotel links, introduce a property / buyer / hotel, leads, activity, earnings + withdrawals, settings; partners also bid on bid notices |
+| Promoter `/promoter`, business partner `/business-partner` | overview, tracked property and hotel links, introduce a property / buyer / hotel, leads, activity, room off-takes (fund lots, see payouts), earnings + withdrawals, settings; partners also bid on bid notices |
 | Project subscriber `/project-subscriber` | projects (milestones, updates, financials), bank guarantee, subscription (Paystack), settings |
 | Partner solicitor `/solicitor`, HbH solicitor `/hectare-solicitor`, architect `/architect` | overview, KPIs / cooperatives / structural assessments, settings |
-| Room Voucher `/voucher` | overview, reservations, settings |
-| **Superadmin** `/superadmin` | overview with everything waiting on you; analytics; enquiries (bulk actions, reply, notes, CSV export); properties (verify, send back, feature, list for an offline owner, edit, delete); hotels (add / edit / photos / feature / hide); partner hotel applications; blog; promoters; business partners (confirm payments); property owners; professionals (architects, solicitors, HbH); project subscribers and projects; Room Voucher subscribers and stays (cashback); transactions (record deals, credit commission); withdrawals; bid notices (allocate lots); profile; platform settings |
+| **Superadmin** `/superadmin` | overview with everything waiting on you; analytics; enquiries (bulk actions, reply, notes, CSV export); properties (verify, send back, feature, list for an offline owner, edit, delete); hotels (add / edit / photos / feature / hide); partner hotel applications (Premium Discount Scheme proposal, caution deposit); room off-takes (create, confirm partner payments, settle and credit wallets); blog; promoters; business partners (confirm payments); property owners; professionals (architects, solicitors, HbH); project subscribers and projects; transactions (record deals, credit commission); withdrawals; bid notices (allocate lots); profile; platform settings |
 
 ## Deploy to Vercel
 
@@ -75,13 +74,13 @@ npm run dev                  # http://localhost:3001
 
 - **Emails are unique across all account types.** Registration now checks every
   collection the login form searches (User, Solicitor, HectareSolicitor,
-  Architect, PartnerHotel, VoucherSubscriber); before, a second account with the
+  Architect, PartnerHotel); before, a second account with the
   same email could never sign in.
 - **Pending accounts don't get a session.** Promoters awaiting approval,
   unverified business partners and unapproved solicitors/architects see a clear
   message instead of being half signed in.
 - **Forgot password** no longer reveals whether an email is registered, and now
-  also works for architects and Room Voucher subscribers.
+  also works for architects.
 - **Partner solicitor years** are a number field (min 10) instead of being parsed
   out of free text. The `experience` field is still written as "12 years — …" so
   the Express code keeps working.
@@ -120,6 +119,31 @@ npm run dev                  # http://localhost:3001
 - The `/admin` routes, the agent area, shortlet bookings and QR code endpoints
   existed as files but were never mounted in `app.js`, so they weren't carried over.
 
+
+## Premium Discount Scheme (replaced the Room Voucher)
+
+The Room Voucher (guest subscriptions, stay registration, cashback) was removed
+in November 2026. Old `/voucher/*` links redirect to `/hotels`; old voucher
+records stay in the database but nothing reads them.
+
+How the scheme runs on the site:
+
+1. **Hotel applies** at `/partner-hotel/register` with rooms for daily off-take,
+   daily rate, off-take days and its payment guarantee (₦250,000 refundable
+   caution deposit, or a bank guarantee / irrevocable payment instruction per
+   off-take above ₦1,000,000). The application is emailed to
+   `SCHEME_EMAIL` (default info@revacomnigeria.com) and queued under
+   Superadmin → Partner hotels.
+2. **Superadmin approves** the hotel (publishes its listing), confirms the
+   deposit, then clicks **Set up off-take**: rooms × days × rate, off-take price
+   (default 40%), partners' profit share (default 20%) and number of lots.
+3. **Promoters and business partners fund lots** from Room off-takes in their
+   dashboard: they transfer the lot amount to Revacom and add the reference.
+   Superadmin confirms each payment.
+4. **Settle** when the period ends: enter room-nights sold, gross profit and the
+   advance returned. Each partner's advance plus their part of the profit share is
+   credited to their wallet in proportion to their lots, and they can withdraw it.
+   Cancelling an off-take returns confirmed payments to wallets.
 
 ## To do
 

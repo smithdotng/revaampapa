@@ -48,6 +48,11 @@ const nextConfig: NextConfig = {
       { source: '/hotels/superadmin/hotels', destination: '/superadmin/hotels', permanent: true },
       { source: '/superadmin/payments/pending', destination: '/superadmin/properties?status=payment_confirmed', permanent: false },
       { source: '/superadmin/inquiries/export/csv', destination: '/superadmin/inquiries/export', permanent: false },
+      // The Room Voucher was replaced by the Premium Discount Scheme
+      { source: '/voucher', destination: '/hotels', permanent: true },
+      { source: '/voucher/:path*', destination: '/hotels', permanent: true },
+      { source: '/superadmin/voucher-subscribers', destination: '/superadmin/offtakes', permanent: true },
+      { source: '/superadmin/voucher-reservations', destination: '/superadmin/offtakes', permanent: true },
       // The old project detail URL only ever showed a placeholder page
       { source: '/projects/:slug', destination: '/projects', permanent: false },
     ]

@@ -2,15 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
 import { searchHotels } from '@/lib/data'
-import { getSession } from '@/lib/session'
 import { HotelCard } from '@/components/HotelCard'
 import { Pagination } from '@/components/Pagination'
-import { exitVoucherMode } from '@/actions/voucher'
-import { VoucherCheck } from './VoucherPanel'
 
 export const metadata: Metadata = {
-  title: 'Partner hotels with Room Voucher cashback',
-  description: 'Hotels in the Revaamp directory. Room Voucher subscribers get cashback on every registered stay.',
+  title: 'Partner hotels',
+  description: 'Hotels in the Revaamp Premium Discount Scheme, marketed by Revaamp Business Partners and Promoters across Africa.',
 }
 
 type SP = Promise<Record<string, string | string[] | undefined>>
@@ -19,8 +16,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 export default async function HotelsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams
   const f = { q: one(sp.q) || one(sp.city), state: one(sp.state), page: Number(one(sp.page)) || 1 }
-  const [res, session] = await Promise.all([searchHotels(f), getSession()])
-  const vm = session?.data.voucherMode || (session?.data.userType === 'voucher_subscriber' ? { name: session.data.userName || '', code: '', id: '' } : null)
+  const res = await searchHotels(f)
 
   return (
     <>
@@ -29,27 +25,13 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
           <div>
             <h1 className="t-1 text-white">Partner hotels</h1>
             <p className="mt-4 max-w-xl text-lg text-white/75">
-              Hotels, resorts and serviced apartments in the Revaamp directory. Room Voucher subscribers get cashback on every stay they register before check-in.
+              Hotels, resorts and serviced apartments in the Revaamp Premium Discount Scheme, marketed by Revaamp Business Partners and Promoters across Africa. Book directly with the hotel — Revaamp charges no booking fees.
             </p>
           </div>
           <div className="rounded-[var(--radius-lg)] bg-lagoon-2 p-6">
-            {vm ? (
-              <div>
-                <p className="text-sm text-white/65">Room Voucher{vm.code ? ` · ${vm.code}` : ''}</p>
-                <p className="mt-1 text-xl font-semibold">Welcome back{vm.name ? `, ${vm.name.split(' ')[0]}` : ''}</p>
-                <p className="mt-2 text-white/75">Cashback rates are shown on each hotel. Open a hotel to register your stay.</p>
-                {session?.data.voucherMode && (
-                  <form action={exitVoucherMode} className="mt-4">
-                    <button className="text-sm font-medium text-white/80 underline underline-offset-2 hover:text-white">Not you? Stop showing my membership</button>
-                  </form>
-                )}
-              </div>
-            ) : (
-              <>
-                <p className="mb-4 text-lg font-semibold">Are you a Room Voucher subscriber?</p>
-                <VoucherCheck />
-              </>
-            )}
+            <p className="text-lg font-semibold">Run a hotel or shortlet?</p>
+            <p className="mt-2 text-white/75">Get working capital upfront. Revaamp partners take up your rooms in advance at 40% of your daily rate, then the profit is shared 80% to you and 20% to them.</p>
+            <Link href="/partner-hotel/register" className="btn btn-light mt-5">Join the Premium Discount Scheme</Link>
           </div>
         </div>
       </section>
@@ -86,10 +68,10 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
       <section className="wrap pb-20">
         <div className="grid gap-6 rounded-[var(--radius-xl)] border border-line bg-white p-8 md:grid-cols-[1fr_auto] md:items-center md:p-10">
           <div>
-            <h2 className="t-2">Run a hotel?</h2>
-            <p className="mt-2 max-w-xl text-ink-2">Get your rooms off-taken by Revaamp and marketed by promoters and business partners across Africa.</p>
+            <h2 className="t-2">Earn from hotel room off-takes</h2>
+            <p className="mt-2 max-w-xl text-ink-2">Revaamp Business Partners and Promoters fund room off-takes in lots, market the hotel with their referral links, and share 20% of the profit.</p>
           </div>
-          <Link href="/partner-hotel/register" className="btn btn-primary">Become a partner hotel</Link>
+          <Link href="/join#business-partner" className="btn btn-primary">See partner options</Link>
         </div>
       </section>
     </>

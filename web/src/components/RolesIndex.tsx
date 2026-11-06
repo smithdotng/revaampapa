@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { ROLES, type Role } from '@/lib/site'
 
-/** The nine ways to work with Revaamp, as an expandable index rather than nine cards. */
+/** The ways to work with Revaamp, as an expandable index rather than a wall of cards. */
 export function RolesIndex({ roles = ROLES, openFirst = false }: { roles?: Role[]; openFirst?: boolean }) {
   return (
     <ul className="border-t border-line">

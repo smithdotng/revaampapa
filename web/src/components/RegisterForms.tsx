@@ -6,9 +6,9 @@ import {
   registerOwner, registerPromoter, registerBusinessPartner, registerProjectSubscriber,
   registerSolicitor, registerHbhSolicitor, registerArchitect, registerPartnerHotel,
 } from '@/actions/register'
-import { registerSubscriber } from '@/actions/voucher'
 import { initialState, type FormState } from '@/lib/form'
 import { AMENITIES, NIGERIAN_STATES } from '@/lib/format'
+import { SITE } from '@/lib/site'
 import { Field, TextArea, Select, PasswordFields, FileField, Checkbox, SubmitButton, FormAlert } from './forms'
 import { submitWithUploads } from '@/lib/upload-client'
 
@@ -256,6 +256,72 @@ export function ArchitectForm() {
   )
 }
 
+const ngn = (n: number) => '₦' + Math.round(n).toLocaleString('en-NG')
+
+/** Off-take proposal and payment guarantee for the Premium Discount Scheme, with a live estimate. */
+function SchemeFields({ s }: { s: FormState }) {
+  const v = s.values || {}
+  const e = s.fieldErrors || {}
+  const [rooms, setRooms] = useState(Number(v.roomsPerDay) || 0)
+  const [rate, setRate] = useState(Number(v.dailyRate) || 0)
+  const [days, setDays] = useState(Number(v.offtakeDays) || 0)
+  const [guarantee, setGuarantee] = useState(v.guarantee || 'deposit')
+  const advance = rooms * rate * 0.4 * days
+  const perRoomProfit = rate * 0.6
+  return (
+    <Section title="Premium Discount Scheme" hint="What you’d like Revaamp partners to off-take. We use this to prepare your Offer Letter.">
+      <div className="grid gap-5 sm:grid-cols-3">
+        <Field label="Rooms for daily off-take" name="roomsPerDay" type="number" min={1} required defaultValue={v.roomsPerDay} error={e.roomsPerDay}
+          onChange={(ev) => { const n = Number(ev.currentTarget.value); setRooms(n) }} />
+        <Field label="Daily room rate (₦)" name="dailyRate" type="number" min={1} step="any" required defaultValue={v.dailyRate} error={e.dailyRate}
+          onChange={(ev) => { const n = Number(ev.currentTarget.value); setRate(n) }} />
+        <Field label="Off-take period (days)" name="offtakeDays" type="number" min={1} required defaultValue={v.offtakeDays} error={e.offtakeDays}
+          onChange={(ev) => { const n = Number(ev.currentTarget.value); setDays(n) }} />
+      </div>
+      {rooms > 0 && rate > 0 && days > 0 && (
+        <dl className="grid gap-x-6 gap-y-2 rounded-[var(--radius-md)] bg-mist p-5 text-[0.95rem] sm:grid-cols-[1fr_auto]">
+          <dt className="text-ink-2">Paid to you in advance (40% of the rate)</dt><dd className="font-display text-xl font-semibold">{ngn(advance)}</dd>
+          <dt className="text-ink-2">Profit on each room sold at your rate</dt><dd className="font-semibold">{ngn(perRoomProfit)}</dd>
+          <dt className="text-ink-2">Your 80% of that profit</dt><dd className="font-semibold">{ngn(perRoomProfit * 0.8)}</dd>
+          <dt className="text-ink-2">Total to you per room sold</dt><dd className="font-semibold">{ngn(rate * 0.4 + perRoomProfit * 0.8)}</dd>
+        </dl>
+      )}
+      <fieldset className="grid gap-3">
+        <legend className="field-label">Payment guarantee</legend>
+        {[
+          ['deposit', `Refundable caution deposit of ${ngn(250000)}`, 'Paid once, refundable. Covers every off-take.'],
+          ['bank_guarantee', 'Bank guarantee for each off-take above ₦1,000,000', 'Issued by your bank for each larger off-take.'],
+          ['payment_instruction', 'Irrevocable payment instruction for each off-take above ₦1,000,000', 'Instructs your bank to pay partners their share.'],
+        ].map(([val, label, hint]) => (
+          <label key={val} className="flex cursor-pointer gap-3 rounded-[var(--radius-sm)] border border-line-2 bg-white p-4 has-[:checked]:border-ink">
+            <input type="radio" name="guarantee" value={val} checked={guarantee === val} onChange={() => setGuarantee(val)} className="mt-1 accent-[var(--color-lagoon)]" />
+            <span><span className="font-medium text-ink">{label}</span><span className="block text-sm text-muted">{hint}</span></span>
+          </label>
+        ))}
+      </fieldset>
+      {guarantee === 'deposit' && (
+        <div className="grid gap-4">
+          <dl className="grid gap-x-6 gap-y-2 rounded-[var(--radius-md)] bg-mist p-5 text-[0.95rem] sm:grid-cols-[auto_1fr]">
+            <dt className="text-muted">Bank</dt><dd className="font-semibold">{SITE.bank.bank}</dd>
+            <dt className="text-muted">Account name</dt><dd className="font-semibold">{SITE.bank.name}</dd>
+            <dt className="text-muted">Account number</dt><dd className="font-display text-xl font-semibold tracking-wide">{SITE.bank.number}</dd>
+            <dt className="text-muted">Amount</dt><dd className="font-semibold">{ngn(250000)}</dd>
+          </dl>
+          <p className="text-sm text-muted">Already paid? Add the details below. Otherwise you can pay once you receive the Offer Letter.</p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Transfer reference" name="depositReference" optional defaultValue={v.depositReference} />
+            <FileField label="Deposit receipt" name="depositProof" accept={DOC} optional hint="PDF or image, up to 10MB" />
+          </div>
+        </div>
+      )}
+      <Checkbox name="schemeTerms" required defaultChecked={v.schemeTerms === 'on'}>
+        I accept the scheme terms: partners pay 40% of the daily room rate in advance for the rooms and days agreed, and the gross profit is shared 80% to the hotel and 20% to Revaamp Business Partners and Promoters, as set out in the Offer Letter.
+      </Checkbox>
+      {e.schemeTerms && <p className="field-hint !mt-0 !text-danger">{e.schemeTerms}</p>}
+    </Section>
+  )
+}
+
 function RoomTypes() {
   const [rows, setRows] = useState([0])
   return (
@@ -281,7 +347,7 @@ function RoomTypes() {
 
 export function PartnerHotelForm({ referralCode }: { referralCode?: string }) {
   return (
-    <Shell action={registerPartnerHotel} submit="Submit hotel for review" pending="Uploading and submitting…" encType>
+    <Shell action={registerPartnerHotel} submit="Apply to the scheme" pending="Uploading and submitting…" encType>
       {(s) => {
         const v = s.values || {}
         const e = s.fieldErrors || {}
@@ -289,7 +355,7 @@ export function PartnerHotelForm({ referralCode }: { referralCode?: string }) {
         return (
           <>
             <input type="hidden" name="ref" value={v.ref ?? referralCode ?? ''} />
-            <Section title="Contact person" hint="We email this person about the application. Partner hotels don’t get a sign-in area.">
+            <Section title="Contact person" hint="We email this person about the application and the Offer Letter. Partner hotels don’t get a sign-in area.">
               <Basics s={s} phoneHint="The best number to reach you" />
               <Field label="Your role at the hotel" name="position" optional placeholder="e.g. General manager" defaultValue={v.position} />
             </Section>
@@ -324,6 +390,7 @@ export function PartnerHotelForm({ referralCode }: { referralCode?: string }) {
               </div>
               <datalist id="ng-states">{NIGERIAN_STATES.map((x) => <option key={x} value={x} />)}</datalist>
             </Section>
+            <SchemeFields s={s} />
             <Section title="Photos and documents" hint="We verify CAC registration and the operating licence before publishing.">
               <FileField label="Hotel photos" name="images" accept="image/jpeg,image/png,image/webp" multiple optional hint="Up to 10 images. The first becomes the cover photo." />
               {e.images && <p className="field-hint !mt-0 !text-danger">{e.images}</p>}
@@ -334,27 +401,6 @@ export function PartnerHotelForm({ referralCode }: { referralCode?: string }) {
           </>
         )
       }}
-    </Shell>
-  )
-}
-
-export function VoucherForm({ referralCode }: { referralCode?: string }) {
-  return (
-    <Shell action={registerSubscriber} submit="Subscribe to the Room Voucher" pending="Subscribing…">
-      {(s) => (
-        <>
-          <input type="hidden" name="ref" value={s.values?.ref ?? referralCode ?? ''} />
-          <Section title="Your details"><Basics s={s} phoneHint="Include the country code if outside Nigeria" /></Section>
-          <Section title="Where you’re based" hint="Optional — helps us add hotels near you.">
-            <div className="grid gap-5 sm:grid-cols-3">
-              <Field label="City" name="city" optional defaultValue={s.values?.city} />
-              <Field label="State" name="state" optional defaultValue={s.values?.state} list="ng-states-v" />
-              <Select label="Country" name="country" defaultValue={s.values?.country || 'Nigeria'} options={COUNTRIES} />
-            </div>
-            <datalist id="ng-states-v">{NIGERIAN_STATES.map((x) => <option key={x} value={x} />)}</datalist>
-          </Section>
-        </>
-      )}
     </Shell>
   )
 }

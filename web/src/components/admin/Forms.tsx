@@ -137,10 +137,9 @@ export function HotelForm({ hotel }: { hotel?: any }) {
         </div>
       </Section>
 
-      <Section title="Commission and visibility" hint="Promoters earn the commission on bookings they refer. Room Voucher subscribers get the voucher discount.">
+      <Section title="Commission and visibility" hint="Promoters earn this commission on bookings they refer through their links.">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Promoter commission (%)" name="commissionRate" type="number" min={0} max={100} step="0.5" defaultValue={val('commissionRate', h.commissionRate ?? 30)} error={e.commissionRate} />
-          <Field label="Room Voucher discount (%)" name="voucherDiscountRate" type="number" min={0} max={100} step="0.5" defaultValue={val('voucherDiscountRate', h.voucherDiscountRate ?? 0)} error={e.voucherDiscountRate} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Checkbox name="isActive" defaultChecked={v.isActive ? v.isActive === 'on' : h._id ? !!h.isActive : true}>Listed on the site</Checkbox>

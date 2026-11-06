@@ -10,7 +10,7 @@ import { HotelLinkButton } from './HotelLinkButton'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const profileKey = (r: EarnRole) => (r === 'business_partner' ? 'businessPartnerProfile' : 'promoterProfile')
-const msg = (h: any) => `🏨 ${h.name}${h.location?.city ? `, ${h.location.city}` : ''}${h.voucherDiscountRate ? `\nRoom Voucher members get ${h.voucherDiscountRate}% cashback.` : ''}\n\nSee rooms and contact the hotel:`
+const msg = (h: any) => `🏨 ${h.name}${h.location?.city ? `, ${h.location.city}` : ''}\n\nSee rooms and contact the hotel:`
 
 function myLinks(doc: any, role: EarnRole) {
   // Older partner links were stored under promoterProfile, so read both
@@ -23,7 +23,7 @@ export async function EarnHotels({ role }: { role: EarnRole }) {
   const me = v.doc._id
   const mine = role === 'business_partner' ? { $or: [{ promoter: me }, { businessPartner: me }] } : { promoter: me }
   const [hotels, byHotel] = await Promise.all([
-    Models.Hotel.find({ isActive: true }).select('name slug images location voucherDiscountRate commissionRate featured').sort({ featured: -1, createdAt: -1 }).lean(),
+    Models.Hotel.find({ isActive: true }).select('name slug images location commissionRate featured').sort({ featured: -1, createdAt: -1 }).lean(),
     Models.HotelClick.find(mine).select('hotel converted commissionEarned').lean(),
   ])
   const stats = new Map<string, any>()
@@ -89,7 +89,7 @@ export async function EarnHotelDetail({ role, id }: { role: EarnRole; id: string
         <StatGrid cols={2}>
           <Stat label="Clicks" value={clicks.length} />
           <Stat label="Bookings" value={clicks.filter((c) => c.converted).length} />
-          <Stat label="Room Voucher cashback" value={h.voucherDiscountRate ? `${h.voucherDiscountRate}%` : '—'} />
+          <Stat label="Your commission" value={h.commissionRate ? `${h.commissionRate}%` : '—'} hint="On bookings from your link" />
           <Stat label="Earned here" value={naira(clicks.reduce((s, c) => s + (c.commissionEarned || 0), 0))} />
         </StatGrid>
       </div>

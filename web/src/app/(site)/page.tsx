@@ -16,7 +16,7 @@ const STEPS = [
   ['Choose your role', 'Join as a property owner, promoter, subscriber, partner or professional. Promoters join free.'],
   ['Get verified', 'Our team reviews your account, and every property is checked before it is published.'],
   ['Take action', 'List, share your links, register hotel stays or start your build — all from your dashboard.'],
-  ['Get paid', 'Commissions, cashback and fees are tracked against your account and paid out as deals close.'],
+  ['Get paid', 'Commissions, off-take payouts and fees are tracked against your account and paid out as deals close.'],
 ]
 
 export default async function Home() {
@@ -72,15 +72,15 @@ export default async function Home() {
       <section aria-labelledby="hotels-title" className="bg-lagoon text-white">
         <div className="wrap grid grid-cols-1 gap-14 py-24 lg:grid-cols-2 lg:gap-20">
           <div>
-            <h2 id="hotels-title" className="t-1 text-white">Stay at partner hotels. Get money back.</h2>
+            <h2 id="hotels-title" className="t-1 text-white">Hotels get paid upfront. Partners share the profit.</h2>
             <p className="mt-5 max-w-xl text-lg text-white/75">
-              Room Voucher subscribers get a discount at every hotel in the Revaamp directory, paid back as cashback after the stay.
+              The Revaamp Premium Discount Scheme gives hotels immediate working capital and a marketing network across Africa.
             </p>
             <ol className="mt-10 grid gap-6">
               {[
-                ['Subscribe', 'We issue your membership number. It identifies you at every listed hotel.'],
-                ['Register the stay before check-in', 'Pick a hotel, check its cashback rate, register your dates. This step is the claim.'],
-                ['Stay, then get paid', 'Book and pay the hotel as normal. Once the stay is confirmed, we pay your cashback.'],
+                ['Agree the off-take', 'The hotel names the rooms per day, its daily rate and the number of days. Revacom sends the Offer Letter.'],
+                ['40% paid in advance', 'Revaamp Business Partners and Promoters fund the off-take at 40% of the room rate and market the hotel with their referral links.'],
+                ['Profit shared 80/20', 'The hotel rents out the rooms. Gross profit goes 80% to the hotel and 20% to the partners who funded it.'],
               ].map(([t, d], i) => (
                 <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-4">
                   <span className="grid size-10 place-items-center rounded-full border border-white/25 font-display text-lg font-semibold">{i + 1}</span>
@@ -92,8 +92,8 @@ export default async function Home() {
               ))}
             </ol>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/voucher/register" className="btn btn-light">Subscribe to the Room Voucher</Link>
-              <Link href="/partner-hotel/register" className="btn btn-ghost-light">List your hotel</Link>
+              <Link href="/partner-hotel/register" className="btn btn-light">Join the Premium Discount Scheme</Link>
+              <Link href="/how-it-works#offtakes" className="btn btn-ghost-light">Earn from off-takes</Link>
             </div>
           </div>
 
@@ -109,12 +109,6 @@ export default async function Home() {
                       <p className="line-clamp-2 text-lg font-semibold leading-snug">{h.name}</p>
                       <p className="text-sm text-white/65">{[h.location.city, h.location.state].filter(Boolean).join(', ')}</p>
                     </div>
-                    {h.voucherDiscountRate > 0 && (
-                      <p className="text-right">
-                        <span className="block font-display text-2xl font-semibold">{h.voucherDiscountRate}%</span>
-                        <span className="text-xs text-white/60">cashback</span>
-                      </p>
-                    )}
                   </Link>
                 ))}
                 <Link href="/hotels" className="mt-2 inline-flex items-center gap-2 font-medium text-white hover:underline">
@@ -171,7 +165,7 @@ export default async function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/promoter/register" className="btn btn-light">Become a promoter — free</Link>
-              <Link href="/join" className="btn btn-ghost-light">See all nine roles</Link>
+              <Link href="/join" className="btn btn-ghost-light">See all eight roles</Link>
             </div>
           </div>
           <svg viewBox="0 0 40 26" aria-hidden className="absolute -bottom-10 -right-10 w-[420px] opacity-[0.12] max-md:hidden">

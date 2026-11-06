@@ -65,7 +65,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
     Models.Inquiry.find({ createdAt: range }).select('createdAt property').lean(),
     Models.ClickTracking.find({ createdAt: range }).select('createdAt').lean().catch(() => []),
     Models.Transaction.find({ paymentStatus: 'completed', transactionDate: range }).select('transactionDate commissionSplit promoter').lean(),
-    Models.RoomVoucherReservation.find({ createdAt: range }).select('createdAt').lean().catch(() => []),
+    Models.OfftakeCommitment.find({ status: 'confirmed', createdAt: range }).select('createdAt amount').lean().catch(() => []),
     Models.Property.find({ verificationStatus: 'verified' }).select('propertyType').lean(),
     Models.Transaction.find({ paymentStatus: 'completed', promoter: { $ne: null } }).select('promoter commissionSplit.promoter.amount').populate('promoter', 'name userType').lean(),
     Models.Inquiry.find({ createdAt: range }).select('property').populate('property', 'title').lean(),
@@ -76,7 +76,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
   const leads = series(inquiries as any[], (q) => q.createdAt, b)
   const traffic = series(clicks as any[], (c) => c.createdAt, b)
   const revenue = series(deals as any[], (t) => t.transactionDate, b, (t) => t.commissionSplit?.platform?.amount || 0)
-  const stays = series(reservations as any[], (r) => r.createdAt, b)
+  const funding = series(reservations as any[], (r) => r.createdAt, b, (r) => r.amount || 0)
 
   const byType = new Map<string, number>()
   for (const u of users as any[]) byType.set(u.userType, (byType.get(u.userType) || 0) + 1)
@@ -125,7 +125,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         <Panel title="Sign-ups"><Bars data={signups} format={count} emptyText="No sign-ups in this period." /></Panel>
         <Panel title="Promoter link clicks"><Bars data={traffic} format={count} emptyText="No tracked clicks in this period." /></Panel>
         <Panel title="Platform revenue" intro="Platform share of completed deals."><Bars data={revenue} format={(n) => naira(n, { compact: true })} emptyText="No completed deals in this period." /></Panel>
-        <Panel title="Room Voucher reservations"><Bars data={stays} format={count} emptyText="No reservations in this period." /></Panel>
+        <Panel title="Room off-take funding" intro="Confirmed partner payments for hotel room off-takes."><Bars data={funding} format={(n) => naira(n, { compact: true })} emptyText="No confirmed off-take payments in this period." /></Panel>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">

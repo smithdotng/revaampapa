@@ -26,10 +26,7 @@ export type UserType =
   | 'solicitor'
   | 'hectare_solicitor'
   | 'architect'
-  | 'voucher_subscriber'
   | 'partner_hotel'
-
-export type VoucherMode = { id: string; code: string; name: string } | null
 
 export type SessionData = {
   cookie?: { originalMaxAge: number | null; expires?: string; secure?: boolean; httpOnly?: boolean; path?: string }
@@ -37,7 +34,6 @@ export type SessionData = {
   userType?: UserType
   userName?: string
   userEmail?: string
-  voucherMode?: VoucherMode
   flash?: Record<string, string[]>
   [key: string]: unknown
 }
@@ -109,6 +105,8 @@ export type CurrentUser = { id: string; name: string; email: string; type: UserT
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const s = await getSession()
   if (!s?.data.userId) return null
+  // Room Voucher accounts were retired; treat old sessions as signed out
+  if ((s.data.userType as string) === 'voucher_subscriber') return null
   return {
     id: String(s.data.userId),
     name: s.data.userName || '',
@@ -217,8 +215,6 @@ export function dashboardPath(type?: string): string {
       return '/hectare-solicitor/dashboard'
     case 'architect':
       return '/architect/dashboard'
-    case 'voucher_subscriber':
-      return '/voucher/dashboard'
     default:
       return '/dashboard'
   }

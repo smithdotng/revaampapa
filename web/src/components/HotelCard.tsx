@@ -4,7 +4,7 @@ import type { HotelSummary } from '@/lib/data'
 import { place } from '@/lib/format'
 import { SmartImage } from './SmartImage'
 
-export function HotelCard({ h, showCashback = true }: { h: HotelSummary; showCashback?: boolean }) {
+export function HotelCard({ h }: { h: HotelSummary }) {
   return (
     <article className="group relative flex flex-col">
       <div className="relative aspect-[3/2] overflow-hidden rounded-[var(--radius-md)] bg-mist">
@@ -14,11 +14,6 @@ export function HotelCard({ h, showCashback = true }: { h: HotelSummary; showCas
           sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
           className="transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.03]"
         />
-        {showCashback && h.voucherDiscountRate > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-lagoon px-3 py-1 text-xs font-semibold text-white">
-            {h.voucherDiscountRate}% Room Voucher cashback
-          </span>
-        )}
       </div>
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
@@ -32,7 +27,7 @@ export function HotelCard({ h, showCashback = true }: { h: HotelSummary; showCas
           )}
         </div>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-          <MapPin className="size-4" aria-hidden /> {place(h.location) || h.location.country || 'Nigeria'}
+          <MapPin className="size-4" aria-hidden /> {place(h.location) || h.location.country || ''}
         </p>
       </div>
     </article>

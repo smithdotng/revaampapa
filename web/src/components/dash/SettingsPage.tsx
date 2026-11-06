@@ -26,11 +26,6 @@ function fieldsFor(v: Viewer) {
       return [...base, { name: 'lawFirm', label: 'Law firm', value: d.lawFirm }, { name: 'territory', label: 'Territory', value: d.territory }]
     case 'architect':
       return [...base, { name: 'firm', label: 'Practice / firm', value: d.firm }, { name: 'territory', label: 'Territory', value: d.territory, optional: true }]
-    case 'voucher_subscriber':
-      return [...base,
-        { name: 'city', label: 'City', value: d.location?.city, optional: true },
-        { name: 'state', label: 'State', value: d.location?.state, optional: true },
-        { name: 'country', label: 'Country', value: d.location?.country || 'Nigeria', optional: true }]
     default:
       return base
   }

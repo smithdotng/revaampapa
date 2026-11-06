@@ -8,7 +8,7 @@ import { type FormState, str, EMAIL } from '@/lib/form'
 import { SITE } from '@/lib/site'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const RESETTABLE = ['User', 'Solicitor', 'HectareSolicitor', 'Architect', 'VoucherSubscriber']
+const RESETTABLE = ['User', 'Solicitor', 'HectareSolicitor', 'Architect']
 
 async function findAccount(filter: Record<string, unknown>) {
   for (const m of RESETTABLE) {

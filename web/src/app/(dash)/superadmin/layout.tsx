@@ -15,7 +15,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     '/superadmin/professionals': c.professionals,
     '/superadmin/project-subscribers': c.subscriber + c.project,
     '/superadmin/partner-hotels': c.partnerHotel,
-    '/superadmin/voucher-subscribers': c.voucher,
+    '/superadmin/offtakes': c.offtake,
     '/superadmin/withdrawals': c.withdrawal,
     '/superadmin/inquiries': c.inquiry,
   }

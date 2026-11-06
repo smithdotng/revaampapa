@@ -12,7 +12,7 @@ import { hasFile, type UploadInput, validateFile, saveUpload, UploadError } from
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const PLATFORMS = ['whatsapp', 'facebook', 'twitter', 'linkedin', 'instagram', 'email', 'copy', 'other']
-const LINK_TYPES = ['referral', 'property', 'hotel', 'voucher', 'business_partner', 'aggregator']
+const LINK_TYPES = ['referral', 'property', 'hotel', 'business_partner', 'aggregator']
 const isId = (s?: string) => !!s && /^[0-9a-f]{24}$/i.test(s)
 
 export async function trackShare(input: { platform: string; link: string; linkType?: string; propertyId?: string; hotelId?: string; referralCode?: string }) {

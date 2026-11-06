@@ -40,7 +40,6 @@ export type HotelSummary = {
   amenities: string[]
   rating: number
   featured: boolean
-  voucherDiscountRate: number
 }
 
 export type HotelDetail = HotelSummary & {
@@ -110,7 +109,6 @@ function toHotelSummary(h: any): HotelSummary {
     amenities: h.amenities || [],
     rating: h.rating || 0,
     featured: !!h.featured,
-    voucherDiscountRate: h.voucherDiscountRate || 0,
   }
 }
 

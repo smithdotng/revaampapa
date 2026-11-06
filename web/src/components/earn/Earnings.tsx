@@ -10,10 +10,12 @@ import { WithdrawForm } from './WithdrawForm'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export async function EarnEarnings({ role }: { role: EarnRole }) {
   const v = await requireRole(role)
-  const [tx, wd] = await Promise.all([
+  const [tx, wd, ot] = await Promise.all([
     Models.Transaction.find({ promoter: v.id, paymentStatus: 'completed' }).populate('property', 'title').sort('-transactionDate').lean(),
     Models.Withdrawal.find({ promoter: v.id }).sort('-createdAt').limit(50).lean(),
+    Models.OfftakeCommitment.find({ partner: v.id, 'payout.total': { $gt: 0 } }).populate('offtake', 'hotelName reference').sort('-payout.creditedAt').lean(),
   ])
+  const payouts = plain<any[]>(ot)
   const t = plain<any[]>(tx)
   const w = plain<any[]>(wd)
   const wal = wallet(v.doc)
@@ -24,7 +26,7 @@ export async function EarnEarnings({ role }: { role: EarnRole }) {
 
   return (
     <>
-      <DashHeader title="Earnings" intro="Commission from completed deals, and withdrawals to your bank." />
+      <DashHeader title="Earnings" intro="Commission from completed deals, room off-take payouts, and withdrawals to your bank." />
       <StatGrid>
         <Stat label="Available to withdraw" value={naira(wal.available)} accent />
         <Stat label="Total earned" value={naira(wal.totalEarnings || t.reduce((s, x) => s + com(x), 0))} />
@@ -53,6 +55,13 @@ export async function EarnEarnings({ role }: { role: EarnRole }) {
           </Table>
         ) : <EmptyState title="No commission yet" body="When a deal you introduced completes, your share is credited here." />}
       </Panel>
+      {payouts.length > 0 && (
+        <Panel className="mt-6" title="Room off-take payouts" pad={false}>
+          <Table head={['Off-take', 'Credited', 'Advance returned', 'Profit share', 'Total']}>
+            {payouts.map((c) => <tr key={c._id}><td className="font-medium">{c.offtake?.hotelName || '—'} <span className="text-muted">{c.offtake?.reference}</span></td><td>{formatDate(c.payout.creditedAt)}</td><td>{naira(c.payout.advance)}</td><td>{naira(c.payout.profit)}</td><td className="font-semibold">{naira(c.payout.total)}</td></tr>)}
+          </Table>
+        </Panel>
+      )}
     </>
   )
 }

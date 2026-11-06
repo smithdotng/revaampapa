@@ -2,6 +2,9 @@
 import { redirect } from 'next/navigation'
 import { db, Models, sendLegacyEmail } from '@/lib/legacy'
 import { setNotice } from '@/lib/notice'
+import { after } from 'next/server'
+import { sendMail, emailShell, esc } from '@/lib/mail'
+import { SITE } from '@/lib/site'
 import { type FormState, formValues, str, EMAIL, NG_PHONE, INTL_PHONE } from '@/lib/form'
 import { hasFile, type UploadInput, validateFile, saveUpload, UploadError } from '@/lib/uploads'
 
@@ -14,7 +17,7 @@ type Errors = Record<string, string>
  * in order, so an email must be unique across all of them — otherwise the
  * later account could never sign in.
  */
-const ACCOUNT_MODELS = ['User', 'Solicitor', 'HectareSolicitor', 'Architect', 'PartnerHotel', 'VoucherSubscriber']
+const ACCOUNT_MODELS = ['User', 'Solicitor', 'HectareSolicitor', 'Architect', 'PartnerHotel']
 
 async function emailTaken(email: string) {
   for (const m of ACCOUNT_MODELS) if (await (Models as any)[m].exists({ email })) return true
@@ -358,6 +361,17 @@ export async function registerPartnerHotel(_p: FormState, fd: FormData): Promise
   if (h.description.length < 30) e.description = 'Describe the hotel in a few sentences (at least 30 characters).'
   if (!h.city) e.city = 'Enter the city.'
   if (!h.state) e.state = 'Enter the state or region.'
+  const scheme = {
+    roomsPerDay: parseInt(str(fd, 'roomsPerDay'), 10),
+    dailyRate: parseFloat(str(fd, 'dailyRate')),
+    offtakeDays: parseInt(str(fd, 'offtakeDays'), 10),
+    guarantee: ['deposit', 'bank_guarantee', 'payment_instruction'].includes(str(fd, 'guarantee')) ? str(fd, 'guarantee') : 'deposit',
+  }
+  if (!(scheme.roomsPerDay >= 1)) e.roomsPerDay = 'How many rooms a day can partners off-take?'
+  if (!(scheme.dailyRate > 0)) e.dailyRate = 'Enter your daily room rate.'
+  if (!(scheme.offtakeDays >= 1)) e.offtakeDays = 'For how many days?'
+  if (fd.get('schemeTerms') !== 'on') e.schemeTerms = 'Accept the scheme terms to apply.'
+  const depositProof = fd.get('depositProof')
 
   const images = fd.getAll('images').filter(hasFile) as UploadInput[]
   const docs = { cacCertificate: fd.get('cacCertificate'), hotelLicence: fd.get('hotelLicence'), ratePolicy: fd.get('ratePolicy') }
@@ -373,6 +387,7 @@ export async function registerPartnerHotel(_p: FormState, fd: FormData): Promise
   try {
     images.forEach((f, i) => validateFile(f, 'image', 10, `Photo ${i + 1}`))
     for (const [, file] of Object.entries(docs)) if (hasFile(file)) validateFile(file, 'document', 10, 'Document')
+    if (scheme.guarantee === 'deposit' && hasFile(depositProof)) validateFile(depositProof, 'document', 10, 'Deposit receipt')
     const stop = await guard(fd, e, v.email)
     if (stop) return stop
 
@@ -386,9 +401,10 @@ export async function registerPartnerHotel(_p: FormState, fd: FormData): Promise
       const s = hasFile(file) ? await saveUpload(file, 'documents', k) : { url: '', filename: '' }
       savedDocs[k] = { url: s.url, filename: s.filename, uploadedAt: new Date() }
     }
+    const proofUrl = scheme.guarantee === 'deposit' && hasFile(depositProof) ? (await saveUpload(depositProof, 'payments', 'caution-deposit')).url : ''
     const ref = str(fd, 'ref')
     const referrer = await resolveReferrer(ref)
-    await new Models.PartnerHotel({
+    const partner = await new Models.PartnerHotel({
       ...v,
       position: str(fd, 'position'),
       hotelName: h.hotelName,
@@ -402,6 +418,15 @@ export async function registerPartnerHotel(_p: FormState, fd: FormData): Promise
       amenities: fd.getAll('amenities').map(String),
       images: savedImages,
       ...savedDocs,
+      discountScheme: {
+        ...scheme,
+        depositAmount: 250000,
+        depositStatus: scheme.guarantee === 'deposit' ? 'pending' : 'not_applicable',
+        depositReference: scheme.guarantee === 'deposit' ? str(fd, 'depositReference') : '',
+        depositProof: proofUrl,
+        termsAccepted: true,
+        termsAcceptedAt: new Date(),
+      },
       partnerProfile: {
         isActive: false,
         mandateAccepted: true,
@@ -410,10 +435,39 @@ export async function registerPartnerHotel(_p: FormState, fd: FormData): Promise
         onboardedByPromoter: referrer?._id,
       },
     }).save()
+    after(() => notifyScheme(partner.toObject()))
   } catch (err) {
     return failure(err, fd)
   }
   // Partner hotels have no sign-in area, so don't send them to /login
-  await setNotice('success', 'Application submitted. We’ll review your hotel and email you as soon as a decision is made — approved hotels are published to the directory.')
+  await setNotice('success', 'Application received. Revacom will review your hotel and email you a formal Offer Letter for the off-take you proposed.')
   redirect('/hotels')
+}
+
+/** Email the Premium Discount Scheme application to Revacom and acknowledge it to the hotel. */
+async function notifyScheme(p: any) {
+  const d = p.discountScheme || {}
+  const n = (x: number) => '₦' + Math.round(x || 0).toLocaleString('en-NG')
+  const guarantee = d.guarantee === 'deposit'
+    ? `Caution deposit of ${n(250000)}${d.depositReference ? ` — transfer reference ${esc(d.depositReference)}` : ' — not paid yet'}`
+    : d.guarantee === 'bank_guarantee' ? 'Bank guarantee for each off-take above ₦1,000,000' : 'Irrevocable payment instruction for each off-take above ₦1,000,000'
+  const rows: [string, string][] = [
+    ['Hotel', esc(p.hotelName)],
+    ['Location', esc([p.location?.address, p.location?.city, p.location?.state, p.location?.country].filter(Boolean).join(', '))],
+    ['Contact', `${esc(p.name)}${p.position ? `, ${esc(p.position)}` : ''} · ${esc(p.phone)} · ${esc(p.email)}`],
+    ['a. Rooms for daily off-take', String(d.roomsPerDay)],
+    ['b. Daily room rate', n(d.dailyRate)],
+    ['c. Off-take period', `${d.offtakeDays} days`],
+    ['Advance at 40%', n(d.roomsPerDay * d.dailyRate * 0.4 * d.offtakeDays)],
+    ['Payment guarantee', guarantee],
+  ]
+  const table = `<table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#64716e;vertical-align:top">${k}</td><td style="padding:6px 0"><strong>${v}</strong></td></tr>`).join('')}</table>`
+  try {
+    await sendMail(SITE.schemeEmail, `Premium Discount Scheme application — ${p.hotelName}`,
+      emailShell('New Premium Discount Scheme application', `<p>A hotel has applied to the Premium Discount Scheme. Review it in superadmin under Partner hotels, then send the Offer Letter.</p>${table}<p><a href="${SITE.url}/superadmin/partner-hotels">Open partner hotels</a></p>`), p.email)
+    await sendMail(p.email, 'We’ve received your Premium Discount Scheme application',
+      emailShell('Application received', `<p>Hello ${esc(p.name)},</p><p>Thank you for applying to the Revaamp Premium Discount Scheme for <strong>${esc(p.hotelName)}</strong>. Our Chief Operating Officer will review your proposal and send you a formal Offer Letter.</p>${table}<p>Questions? Reply to this email or write to ${esc(SITE.schemeEmail)}.</p>`), SITE.schemeEmail)
+  } catch (err) {
+    console.error('[scheme mail]', (err as Error).message)
+  }
 }
