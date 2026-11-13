@@ -119,6 +119,8 @@ export const Models = {
   get Project() { return model('Project') },
   get Cooperative() { return model('Cooperative') },
   get StructuralAssessment() { return model('StructuralAssessment') },
+  get ListingEvent() { return model('ListingEvent') },
+  get InvoiceConfig() { return model('InvoiceConfig') },
 }
 
 type EmailService = Record<string, ((...args: any[]) => Promise<unknown>) | undefined>

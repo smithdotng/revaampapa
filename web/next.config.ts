@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['mongoose', 'bcryptjs', 'nodemailer'],
   outputFileTracingIncludes: {
     '/**': ['./legacy/**/*.js'],
+    // Fonts, logo and signature for the listing invoice PDFs
+    '/superadmin/invoices/**': ['./assets/invoice/**'],
   },
   experimental: {
     serverActions: {

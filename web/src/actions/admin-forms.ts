@@ -10,6 +10,7 @@ import { toHtml } from '@/lib/sanitize'
 import { type FormState, formValues, str } from '@/lib/form'
 import { hasFile, type UploadInput, validateFile, saveUpload, removeUpload, UploadError } from '@/lib/uploads'
 import { AMENITIES } from '@/lib/format'
+import { recordListingEvent } from '@/lib/listing-invoices'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -115,7 +116,10 @@ export async function saveAdminProperty(_p: FormState, fd: FormData): Promise<Fo
         property.featured = featured
         property.featuredExpiry = featured ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) : null
       }
+      const previousUpdatedAt = property.updatedAt
       await property.save()
+      // Every edit is billed as a new listing
+      await recordListingEvent(property, 'edit', { id: v.id, name: v.name, type: 'superadmin' }, previousUpdatedAt)
     } else {
       property = await new Models.Property({
         ...data,
@@ -130,6 +134,7 @@ export async function saveAdminProperty(_p: FormState, fd: FormData): Promise<Fo
         verificationPaymentConfirmedBy: v.id,
         verificationPaymentConfirmedAt: new Date(),
       }).save()
+      await recordListingEvent(property, 'listing', { id: v.id, name: v.name, type: 'superadmin' })
     }
   } catch (err: any) {
     if (err instanceof UploadError) return { error: err.message, values }

@@ -9,6 +9,7 @@ import { sendMail, emailShell, esc } from '@/lib/mail'
 import { cleanHtml } from '@/lib/sanitize'
 import { type FormState, formValues, str } from '@/lib/form'
 import { hasFile, type UploadInput, validateFile, saveUpload, UploadError, removeUpload } from '@/lib/uploads'
+import { recordListingEvent } from '@/lib/listing-invoices'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -111,7 +112,10 @@ export async function saveProperty(_p: FormState, fd: FormData): Promise<FormSta
         property.verificationStatus = property.verificationPaymentConfirmed ? 'payment_confirmed' : 'pending_payment'
         property.status = property.verificationStatus
       }
+      const previousUpdatedAt = property.updatedAt
       await property.save()
+      // Every edit is billed as a new listing
+      await recordListingEvent(property, 'edit', { id: v.id, name: v.name, type: 'property_owner' }, previousUpdatedAt)
     } else {
       property = await new Models.Property({
         ...data,
@@ -124,6 +128,7 @@ export async function saveProperty(_p: FormState, fd: FormData): Promise<FormSta
         status: 'pending_payment',
         verificationFee: VERIFICATION_FEE,
       }).save()
+      await recordListingEvent(property, 'listing', { id: v.id, name: v.name, type: 'property_owner' })
     }
   } catch (err: any) {
     if (err instanceof UploadError) return { error: err.message, values }

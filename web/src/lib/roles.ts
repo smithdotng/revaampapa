@@ -98,6 +98,7 @@ export const ROLE_CONFIG: Record<string, RoleConfig> = {
       { label: 'Project subscribers', href: '/superadmin/project-subscribers', icon: 'hardhat', match: ['/superadmin/projects'] },
       { label: 'Transactions', href: '/superadmin/transactions', icon: 'receipt', section: 'Money' },
       { label: 'Withdrawals', href: '/superadmin/withdrawals', icon: 'wallet' },
+      { label: 'Listing invoices', href: '/superadmin/invoices', icon: 'file' },
       { label: 'Room off-takes', href: '/superadmin/offtakes', icon: 'key' },
       { label: 'Bid notices', href: '/superadmin/bid-notices', icon: 'gavel' },
       { label: 'Profile', href: '/superadmin/profile', icon: 'user', section: 'Account' },
