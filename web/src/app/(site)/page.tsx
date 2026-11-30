@@ -167,6 +167,11 @@ export default async function Home() {
               <Link href="/promoter/register" className="btn btn-light">Become a promoter — free</Link>
               <Link href="/join" className="btn btn-ghost-light">See all eight roles</Link>
             </div>
+            <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-white/15 pt-6">
+              <p className="mr-2 text-white/75">Already a promoter or business partner?</p>
+              <Link href="/promote/property" prefetch={false} className="btn btn-ghost-light">Promote a property</Link>
+              <Link href="/promote/hotel" prefetch={false} className="btn btn-ghost-light">Promote a hotel</Link>
+            </div>
           </div>
           <svg viewBox="0 0 40 26" aria-hidden className="absolute -bottom-10 -right-10 w-[420px] opacity-[0.12] max-md:hidden">
             <path d="M0 26 L20 0 L26 8 L10 26 Z" fill="#f58632" />
