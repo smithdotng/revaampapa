@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Building2 } from 'lucide-react'
+import { ArrowRight, Building2, Hotel } from 'lucide-react'
 import { requireRole, plain } from '@/lib/guard'
 import { Models } from '@/lib/legacy'
 import { earnBase, referralLinks, wallet, type EarnRole } from '@/lib/earn'
@@ -41,7 +41,10 @@ export async function EarnOverview({ role }: { role: EarnRole }) {
       <DashHeader
         title={`Welcome, ${v.name.split(' ')[0]}`}
         intro="Share links, follow the clicks and leads they bring, and withdraw what you earn."
-        actions={<Link href={`${base}/properties`} className="btn btn-primary"><Building2 className="size-4" aria-hidden /> Promote a property</Link>}
+        actions={<>
+          <Link href={`${base}/properties`} className="btn btn-primary"><Building2 className="size-4" aria-hidden /> Promote a property</Link>
+          <Link href={`${base}/hotels`} className="btn btn-ghost"><Hotel className="size-4" aria-hidden /> Promote a hotel</Link>
+        </>}
       />
       <StatGrid>
         <Stat label="Available to withdraw" value={naira(w.available)} hint={<Link href={`${base}/earnings`} className="underline underline-offset-2">Withdraw</Link>} accent />
