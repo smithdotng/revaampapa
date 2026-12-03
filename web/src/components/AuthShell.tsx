@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { RoofMark } from './Logo'
+import { SITE, telHref } from '@/lib/site'
 
 /** Two-column frame for sign-in and registration: form on the left, context on the right. */
 export function AuthShell({
@@ -25,6 +26,10 @@ export function AuthShell({
       </div>
       <aside className="relative overflow-hidden rounded-[var(--radius-xl)] bg-lagoon p-8 text-white md:p-10 lg:sticky lg:top-24 lg:self-start">
         {aside}
+        <p className="relative mt-8 border-t border-white/15 pt-6 text-sm text-white/75">
+          Need help? Call{' '}
+          {SITE.phones.map((p, i) => <span key={p}>{i > 0 && ' or '}<a href={telHref(p)} className="font-semibold text-white underline-offset-2 hover:underline">{p}</a></span>)}
+        </p>
         <RoofMark className="pointer-events-none absolute -bottom-8 -right-8 w-40 opacity-10" dark="#ffffff" />
       </aside>
     </div>

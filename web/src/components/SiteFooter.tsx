@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { SITE } from '@/lib/site'
+import { SITE, telHref } from '@/lib/site'
 import { Logo } from './Logo'
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
@@ -54,6 +54,8 @@ export function SiteFooter() {
             {SITE.address.join(', ')}
             <br />
             <a href={`mailto:${SITE.email}`} className="text-white hover:underline">{SITE.email}</a>
+            <br />
+            {SITE.phones.map((p, i) => <span key={p}>{i > 0 && ', '}<a href={telHref(p)} className="text-white hover:underline">{p}</a></span>)}
           </address>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">

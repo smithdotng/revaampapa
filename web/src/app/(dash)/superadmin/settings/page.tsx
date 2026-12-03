@@ -50,7 +50,7 @@ export default async function Settings() {
         <Panel title="Contact details on the site" intro="Edit these in src/lib/site.ts.">
           <KeyValue items={[
             ['Email', SITE.email],
-            ['Phone', SITE.phone],
+            ['Phone', SITE.phones.join(', ')],
             ['Address', SITE.address.join(', ')],
             ['Site address', SITE.url],
           ]} />

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Fragment } from 'react'
-import { SITE } from '@/lib/site'
+import { SITE, telHref } from '@/lib/site'
 import { ContactForm } from './ContactForm'
 
 export const metadata: Metadata = { title: 'Contact us', description: 'Talk to the RevaampAPA team in Utako, Abuja.' }
@@ -29,7 +29,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         </section>
         <section>
           <h2 className="t-3">Call</h2>
-          <p className="mt-2"><a href={`tel:${SITE.phone.replace(/\s/g, '')}`} className="link">{SITE.phone}</a></p>
+          <p className="mt-2 grid gap-1">{SITE.phones.map((p) => <a key={p} href={telHref(p)} className="link">{p}</a>)}</p>
         </section>
         <section>
           <h2 className="t-3">Office hours</h2>
