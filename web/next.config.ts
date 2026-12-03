@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
       { source: '/superadmin/payments/pending', destination: '/superadmin/properties?status=payment_confirmed', permanent: false },
       { source: '/superadmin/inquiries/export/csv', destination: '/superadmin/inquiries/export', permanent: false },
       // The Room Voucher was replaced by the Premium Discount Scheme
+      // Short link printed on the Partner Vendor flyer and its QR code
+      { source: '/vendor', destination: '/contact?subject=vendor', permanent: false },
       { source: '/voucher', destination: '/hotels', permanent: true },
       { source: '/voucher/:path*', destination: '/hotels', permanent: true },
       { source: '/superadmin/voucher-subscribers', destination: '/superadmin/offtakes', permanent: true },
