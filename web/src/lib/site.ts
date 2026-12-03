@@ -12,7 +12,7 @@ export const SITE = {
   supportEmail: 'support@revaampapa.com',
   // TODO(Hugo): the current site shows a placeholder number. Replace with the real line.
   phone: '+234 800 000 0000',
-  address: ['Suite 6, Block B', 'Ebitu Ukiwe Street, Jabi', 'Abuja, Nigeria'],
+  address: ['2 Ahmadu Ali Crescent', 'Utako, Abuja FCT', 'Nigeria'],
   // Account for fees, deposits and off-take payments
   bank: { bank: 'Fidelity Bank', name: 'Revacom Ltd', number: '5601419395' },
   // Premium Discount Scheme applications go to Revacom's COO (per the hotel proposal)

@@ -3,7 +3,7 @@ import { Fragment } from 'react'
 import { SITE } from '@/lib/site'
 import { ContactForm } from './ContactForm'
 
-export const metadata: Metadata = { title: 'Contact us', description: 'Talk to the RevaampAPA team in Jabi, Abuja.' }
+export const metadata: Metadata = { title: 'Contact us', description: 'Talk to the RevaampAPA team in Utako, Abuja.' }
 
 // ?subject=vendor preselects the topic for links from the roles list
 const PRESET: Record<string, string> = { vendor: 'Building materials Partner Vendor', hotel: 'Partner hotels & Premium Discount Scheme' }
@@ -21,7 +21,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <section>
           <h2 className="t-3">Visit</h2>
           <address className="mt-2 not-italic leading-relaxed text-ink-2">{SITE.address.map((l) => <span key={l} className="block">{l}</span>)}</address>
-          <a className="link mt-2 inline-block text-sm" href="https://www.google.com/maps/search/?api=1&query=Ebitu+Ukiwe+Street+Jabi+Abuja" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+          <a className="link mt-2 inline-block text-sm" href="https://www.google.com/maps/search/?api=1&query=2+Ahmadu+Ali+Crescent+Utako+Abuja" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
         </section>
         <section>
           <h2 className="t-3">Email</h2>
