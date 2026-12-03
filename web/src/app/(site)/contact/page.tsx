@@ -5,13 +5,17 @@ import { ContactForm } from './ContactForm'
 
 export const metadata: Metadata = { title: 'Contact us', description: 'Talk to the RevaampAPA team in Jabi, Abuja.' }
 
-export default function ContactPage() {
+// ?subject=vendor preselects the topic for links from the roles list
+const PRESET: Record<string, string> = { vendor: 'Building materials Partner Vendor', hotel: 'Partner hotels & Premium Discount Scheme' }
+
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ subject?: string }> }) {
+  const { subject } = await searchParams
   return (
     <div className="wrap grid grid-cols-1 gap-14 py-12 md:py-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div>
         <h1 className="t-1">Talk to us</h1>
         <p className="lede mt-3">Questions about a listing, a partnership or your account. We reply within one working day.</p>
-        <div className="mt-10 rounded-[var(--radius-lg)] border border-line bg-white p-6 md:p-8"><ContactForm /></div>
+        <div className="mt-10 rounded-[var(--radius-lg)] border border-line bg-white p-6 md:p-8"><ContactForm subject={subject ? PRESET[subject] : undefined} /></div>
       </div>
       <aside className="grid content-start gap-10 lg:pt-24">
         <section>

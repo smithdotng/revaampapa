@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { getHomeData, getPropertyStates, getFeaturedHotels } from '@/lib/data'
-import { FAQ } from '@/lib/site'
+import { FAQ, ROLE_COUNT } from '@/lib/site'
 import { HeroChooser } from '@/components/HeroChooser'
 import { PropertySearch } from '@/components/PropertySearch'
 import { PropertyCard } from '@/components/PropertyCard'
@@ -59,7 +59,7 @@ export default async function Home() {
       <section aria-labelledby="roles-title" className="border-t border-line bg-white">
         <div className="wrap grid grid-cols-1 gap-12 py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <h2 id="roles-title" className="t-1">Nine ways to work with Revaamp</h2>
+            <h2 id="roles-title" className="t-1">{ROLE_COUNT[0].toUpperCase() + ROLE_COUNT.slice(1)} ways to work with Revaamp</h2>
             <p className="mt-4 text-ink-2">
               Each role has its own dashboard and income. Open one to see exactly what you get and what it costs.
             </p>
@@ -165,7 +165,7 @@ export default async function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/promoter/register" className="btn btn-light">Become a promoter — free</Link>
-              <Link href="/join" className="btn btn-ghost-light">See all eight roles</Link>
+              <Link href="/join" className="btn btn-ghost-light">See all {ROLE_COUNT} roles</Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-white/15 pt-6">
               <p className="mr-2 text-white/75">Already a promoter or business partner?</p>

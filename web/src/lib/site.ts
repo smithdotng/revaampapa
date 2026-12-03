@@ -40,7 +40,7 @@ export type Role = {
   figureLabel: string
   benefits: string[]
   cta: { label: string; href: string }
-  group: 'property' | 'earn' | 'hotels' | 'professional'
+  group: 'property' | 'earn' | 'hotels' | 'vendors' | 'professional'
 }
 
 export const ROLES: Role[] = [
@@ -57,6 +57,7 @@ export const ROLES: Role[] = [
       'Introduce a promoter: 70% residual income each time they earn',
       'Partner hotel onboarding: 30% of the commission',
       'Hotel room off-takes: share 20% of the profit on lots you fund',
+      'Introduce a building materials Partner Vendor: earn commission on their sales',
       'Business Partner referral: ₦10,000 · Sub-aggregator referral: ₦25,000',
     ],
     cta: { label: 'Become a promoter — free', href: '/promoter/register' },
@@ -131,6 +132,22 @@ export const ROLES: Role[] = [
     group: 'hotels',
   },
   {
+    slug: 'partner-vendor',
+    name: 'Building Materials Partner Vendor',
+    short: 'Partner vendor',
+    summary: 'For producers and major distributors of building materials across Africa. Turn future sales into working capital today.',
+    figure: 'Free',
+    figureLabel: 'marketing and advertisement',
+    benefits: [
+      'Leverage the future sales of some of your products to create immediate working capital',
+      'Free marketing and advertisement by Revaamp Business Partners and Promoters',
+      'Huge sales and patronage from developers, contractors and project subscribers',
+      'Cement, blocks, steel, roofing, timber, pipes and other building materials',
+    ],
+    cta: { label: 'Apply as a Partner Vendor', href: '/contact?subject=vendor' },
+    group: 'vendors',
+  },
+  {
     slug: 'partner-solicitor',
     name: 'Partner Solicitor',
     short: 'Solicitor',
@@ -179,6 +196,10 @@ export const ROLES: Role[] = [
     group: 'professional',
   },
 ]
+
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+/** "nine", kept in step with ROLES so headings never go stale */
+export const ROLE_COUNT = WORDS[ROLES.length] || String(ROLES.length)
 
 export const FAQ: { q: string; a: string }[] = [
   {

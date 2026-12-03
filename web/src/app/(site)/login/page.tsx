@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ROLE_COUNT } from '@/lib/site'
 import { redirect } from 'next/navigation'
 import { getCurrentUser, dashboardPath, takeLegacyFlash } from '@/lib/session'
 import { AuthShell } from '@/components/AuthShell'
@@ -27,7 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="mt-3 text-white/75">Pick the role that fits. Promoter accounts are free and ready in two minutes.</p>
           <div className="mt-6 grid gap-3">
             <Link href="/promoter/register" className="btn btn-light">Become a promoter — free</Link>
-            <Link href="/join" className="btn btn-ghost-light">See all eight roles</Link>
+            <Link href="/join" className="btn btn-ghost-light">See all {ROLE_COUNT} roles</Link>
           </div>
         </div>
       }
