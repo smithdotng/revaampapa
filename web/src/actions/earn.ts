@@ -60,6 +60,24 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
   if (!ownerName) e.ownerName = 'Enter the owner’s name.'
   if (ownerPhone.replace(/\D/g, '').length < 10) e.ownerPhone = 'Enter the owner’s phone number.'
   if (ownerEmail && !EMAIL.test(ownerEmail)) e.ownerEmail = 'Enter a valid email or leave it blank.'
+  // Revaamp Agency Scheme option
+  const option = str(fd, 'listingOption')
+  if (option !== 'A' && option !== 'B') e.listingOption = 'Choose Option A or Option B.'
+  const feePercent = parseFloat(str(fd, 'agencyFeePercent'))
+  const count = parseInt(str(fd, 'propertyCount'), 10)
+  const purpose = str(fd, 'listingPurpose')
+  const frequency = str(fd, 'shareFrequency') || 'weekly'
+  const agentPhone = str(fd, 'inspectionAgentPhone')
+  if (option === 'A') {
+    if (!(feePercent >= 5)) e.agencyFeePercent = 'Option A’s agency fee is at least 5% of the price.'
+    if (agentPhone && agentPhone.replace(/\D/g, '').length < 10) e.inspectionAgentPhone = 'Enter a full phone number or leave it blank.'
+    if (fd.get('ownerConsent') !== 'on') e.ownerConsent = 'The owner must appoint Revacom as agent for Option A.'
+  }
+  if (option === 'B') {
+    if (!['sale', 'lease'].includes(purpose)) e.listingPurpose = 'Is it for sale or lease?'
+    if (!(count >= 1 && count <= 5)) e.propertyCount = 'Between 1 and 5 properties.'
+    if (!['weekly', 'twice_weekly'].includes(frequency)) e.shareFrequency = 'Choose how often it’s shared.'
+  }
   const docs = fd.getAll('documents').filter(hasFile) as UploadInput[]
   if (docs.length > 6) e.documents = 'Up to 6 files.'
   if (Object.keys(e).length) return { fieldErrors: e, values }
@@ -76,6 +94,21 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
       description: str(fd, 'propertyDescription'),
       owner: { name: ownerName, phone: ownerPhone, email: ownerEmail },
       documents: urls,
+      listingOption: option,
+      ...(option === 'A'
+        ? {
+            listingPurpose: 'sale',
+            agencyFeePercent: feePercent,
+            inspectionAgent: { name: str(fd, 'inspectionAgentName'), phone: agentPhone },
+            ownerConsent: { accepted: true, acceptedAt: new Date() },
+          }
+        : {
+            listingPurpose: purpose,
+            propertyCount: count,
+            agencyFeeOwner: str(fd, 'agencyFeeOwner'),
+            agencyFeePromoter: str(fd, 'agencyFeePromoter'),
+            shareFrequency: frequency,
+          }),
       status: 'pending',
       commissionRate: 40,
     }).save()
@@ -84,7 +117,7 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
     console.error('[introduce property]', err)
     return { error: 'The introduction wasn’t saved. Please try again.', values }
   }
-  await setNotice('success', 'Property introduced. Our team will contact the owner within 48 hours.')
+  await setNotice('success', `Listed under Option ${option}. Our team will contact the owner within 48 hours to confirm the fee.`)
   redirect(`${earnBase(v.type as EarnRole)}/submit-property?done=1`)
 }
 

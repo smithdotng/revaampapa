@@ -10,12 +10,12 @@ import { IntroducePropertyForm, IntroduceBuyerForm, IntroduceHotelForm } from '.
 type Kind = 'property' | 'buyer' | 'hotel'
 
 const COPY: Record<Kind, { title: string; intro: string; earn: string }> = {
-  property: { title: 'Introduce a property', intro: 'Know an owner who wants to sell? Tell us and we’ll handle verification and listing.', earn: 'You earn 40% of the agency fee when it sells.' },
+  property: { title: 'List a property', intro: 'Sign up an owner, developer or agent under Option A or Option B of the Revaamp Agency Scheme. We handle verification and listing.', earn: 'You earn 40% of the agency fee when it sells.' },
   buyer: { title: 'Introduce a buyer', intro: 'Know someone looking to buy or rent? We’ll match them with verified properties.', earn: 'You earn 90% of the agency fee from the buyer, plus 50% from the seller.' },
   hotel: { title: 'Introduce a hotel', intro: 'Our team contacts the hotel and takes them through partnership.', earn: 'You earn 30% of the commission the hotel pays Revaamp.' },
 }
 
-export async function EarnIntroduce({ role, kind }: { role: EarnRole; kind: Kind }) {
+export async function EarnIntroduce({ role, kind, option }: { role: EarnRole; kind: Kind; option?: string }) {
   const v = await requireRole(role)
   const base = earnBase(role)
   const me = v.doc._id
@@ -42,7 +42,7 @@ export async function EarnIntroduce({ role, kind }: { role: EarnRole; kind: Kind
             <p className="mt-1 text-ink-2">{c.intro}</p>
             <p className="mt-2 inline-block rounded-full bg-mist px-3 py-1 text-sm font-semibold text-lagoon">{c.earn}</p>
           </div>
-          {kind === 'property' && <IntroducePropertyForm />}
+          {kind === 'property' && <IntroducePropertyForm defaultOption={option === 'A' || option === 'B' ? option : undefined} />}
           {kind === 'buyer' && <IntroduceBuyerForm properties={plain<any[]>(props).map((p) => [p._id, p.title])} />}
           {kind === 'hotel' && (
             <>
@@ -62,7 +62,7 @@ export async function EarnIntroduce({ role, kind }: { role: EarnRole; kind: Kind
                 <li key={h._id} className="flex items-center gap-3 px-5 py-3.5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{h.title || h.buyer?.name || h.name}</p>
-                    <p className="text-xs text-muted">{formatDate(h.createdAt)}</p>
+                    <p className="text-xs text-muted">{h.listingOption && <span className="font-semibold text-ink-2">Option {h.listingOption} · </span>}{formatDate(h.createdAt)}</p>
                   </div>
                   <StatusPill status={h.status} />
                 </li>

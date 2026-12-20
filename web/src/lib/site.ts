@@ -201,6 +201,42 @@ export const ROLES: Role[] = [
   },
 ]
 
+/** Revaamp Agency Scheme: the two ways a property is listed through a promoter (from the Agency Scheme form) */
+export type AgencyOption = {
+  key: 'A' | 'B'
+  name: string
+  forWhom: string
+  summary: string
+  terms: { text: string; strong?: string; after?: string }[]
+}
+export const AGENCY_OPTIONS: AgencyOption[] = [
+  {
+    key: 'A',
+    name: 'Option A',
+    forWhom: 'Estates and special projects',
+    summary: 'For estates and special projects. Revaamp handles every enquiry.',
+    terms: [
+      { text: 'Verification and listing fee from ', strong: '₦20,000' },
+      { text: 'Agency fee of at least ', strong: '5%', after: ' of the price, paid by the seller' },
+      { text: 'Shared by Promoters and Business Partners ', strong: '5 times a month' },
+      { text: 'Revaamp administrators handle every enquiry' },
+    ],
+  },
+  {
+    key: 'B',
+    name: 'Option B',
+    forWhom: 'Properties for sale or lease',
+    summary: 'For properties for sale or lease, up to 5 per listing.',
+    terms: [
+      { text: 'Listing fee from ', strong: '₦10,000', after: ' for up to 5 properties' },
+      { text: 'Promotion and marketing fee of ', strong: '₦10,000 a month' },
+      { text: 'Shared by Promoters and Business Partners ', strong: 'once a week' },
+      { text: 'Twice a week for an extra ₦10,000 weekly' },
+    ],
+  },
+]
+export const AGENCY_NOTE = 'Fees are in naira or the equivalent in any local currency. Every listing goes through a Revaamp Promoter.'
+
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 /** "nine", kept in step with ROLES so headings never go stale */
 export const ROLE_COUNT = WORDS[ROLES.length] || String(ROLES.length)

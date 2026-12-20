@@ -24,6 +24,17 @@ const propertyIntroductionSchema = new mongoose.Schema({
         email: String
     },
     documents: [String],
+    // Revaamp Agency Scheme listing option (A: estates and special projects, B: sale or lease)
+    listingOption: { type: String, enum: ['A', 'B'] },
+    listingPurpose: { type: String, enum: ['sale', 'lease'] },
+    propertyCount: Number,
+    agencyFeePercent: Number,
+    agencyFeeOwner: String,
+    agencyFeePromoter: String,
+    shareFrequency: { type: String, enum: ['weekly', 'twice_weekly'] },
+    inspectionAgent: { name: String, phone: String },
+    ownerConsent: { accepted: Boolean, acceptedAt: Date },
+    adminNote: String,
     status: {
         type: String,
         enum: ['pending', 'approved', 'rejected', 'sold'],

@@ -6,6 +6,7 @@ import { earnBase, referralLinks, wallet, type EarnRole } from '@/lib/earn'
 import { naira, formatDate } from '@/lib/format'
 import { DashHeader, Stat, StatGrid, Panel, EmptyState, StatusPill } from '@/components/dash/ui'
 import { CopyLink } from '@/components/dash/client'
+import { AgencyOptions } from '@/components/AgencyOptions'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export async function EarnOverview({ role }: { role: EarnRole }) {
@@ -52,6 +53,16 @@ export async function EarnOverview({ role }: { role: EarnRole }) {
         <Stat label="Link clicks" value={totalClicks.toLocaleString()} hint={`${propertyClicks} property, ${hotelClicks} hotel, ${referralClicks} sign-up`} />
         <Stat label="Buyer leads" value={leads.toLocaleString()} hint={<Link href={`${base}/leads`} className="underline underline-offset-2">See leads</Link>} />
       </StatGrid>
+
+      <Panel
+        className="mt-6"
+        title="Revaamp Agency Scheme"
+        intro="Every property on the scheme is listed through a promoter. Sign up owners, developers and agents under either option and earn on the agency fee when it sells."
+        action={<Link href={`${base}/submit-property`} className="text-sm font-medium text-teal-ink hover:text-ink">Your listings</Link>}
+      >
+        <AgencyOptions listHref={`${base}/submit-property`} compact />
+        <p className="mt-4 rounded-[var(--radius-md)] bg-mist px-4 py-3 text-sm font-medium text-lagoon">Meanwhile, you can earn agency fees as a Promoter even without introducing property buyers and sellers.</p>
+      </Panel>
 
       <Panel className="mt-6" title="Your sign-up links" intro="Anyone who registers through these is credited to you.">
         <div className="grid gap-6 md:grid-cols-2">

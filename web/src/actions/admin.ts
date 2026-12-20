@@ -725,3 +725,25 @@ export async function setPartnerDeposit(fd: FormData): Promise<AdminResult> {
   refresh('/superadmin/partner-hotels')
   return ok(status === 'confirmed' ? 'Deposit marked as received.' : status === 'refunded' ? 'Deposit marked as refunded.' : 'Deposit set back to pending.')
 }
+
+/** Agency Scheme listings that promoters submitted (Option A / Option B): move them through review. */
+export async function setIntroductionStatus(fd: FormData): Promise<AdminResult> {
+  const { doc: it, err } = await load(Models.PropertyIntroduction, fd, 'listing')
+  if (!it) return err!
+  const status = str(fd, 'status')
+  if (!['pending', 'approved', 'rejected', 'sold'].includes(status)) return fail('Unknown status.')
+  it.status = status
+  if (str(fd, 'note')) it.adminNote = str(fd, 'note')
+  await it.save()
+  const promoter: any = await Models.User.findById(it.promoter).select('name email').lean()
+  if (promoter?.email && status !== 'pending') {
+    const what = it.listingOption ? ` under Option ${it.listingOption}` : ''
+    const line = status === 'approved' ? `has been approved and will be listed${what}.`
+      : status === 'sold' ? 'has been marked as sold. Your share of the agency fee will be credited once the fee is received.'
+      : 'wasn’t accepted.'
+    await notify(promoter.email, `Your listing: ${it.title}`, 'Listing update',
+      `<p>Hello ${esc(promoter.name || '')},</p><p><strong>${esc(it.title)}</strong> ${line}</p>${it.adminNote && status === 'rejected' ? `<p>Reason: ${esc(it.adminNote)}</p>` : ''}`)
+  }
+  refresh('/superadmin/agency-listings')
+  return ok(status === 'approved' ? 'Listing approved.' : status === 'sold' ? 'Marked as sold.' : status === 'rejected' ? 'Listing declined.' : 'Set back to pending.')
+}

@@ -7,6 +7,7 @@ import { PropertySearch } from '@/components/PropertySearch'
 import { PropertyCard } from '@/components/PropertyCard'
 import { HotelCard } from '@/components/HotelCard'
 import { RolesIndex } from '@/components/RolesIndex'
+import { AgencyOptions } from '@/components/AgencyOptions'
 import { Faq } from '@/components/Faq'
 import { SmartImage } from '@/components/SmartImage'
 
@@ -66,6 +67,23 @@ export default async function Home() {
             <Link href="/join" className="link mt-6 inline-block font-medium">Compare every role side by side</Link>
           </div>
           <RolesIndex />
+        </div>
+      </section>
+
+      <section aria-labelledby="agency-title" className="border-t border-line">
+        <div className="wrap grid grid-cols-1 gap-12 py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 id="agency-title" className="t-1">Revaamp Agency Scheme</h2>
+            <p className="mt-4 text-ink-2">
+              Property owners, developers and agents list for sale or lease through a Revaamp Promoter, under Option A or Option B. Promoters and Business Partners across Africa then share each listing with their networks on WhatsApp, Facebook, Instagram, X and QR code.
+            </p>
+            <p className="mt-4 font-medium text-ink">Promoters earn 40% of the agency fee on every property they bring in.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/promoter/register" className="btn btn-primary">Become a promoter — free</Link>
+              <Link href="/contact" className="btn btn-ghost">Ask about listing</Link>
+            </div>
+          </div>
+          <AgencyOptions />
         </div>
       </section>
 
