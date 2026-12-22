@@ -65,13 +65,12 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
   if (option !== 'A' && option !== 'B') e.listingOption = 'Choose Option A or Option B.'
   const feePercent = parseFloat(str(fd, 'agencyFeePercent'))
   const feeAmount = parseFloat(str(fd, 'agencyFeeAmount'))
-  const feeType = option === 'A' ? 'percent' : str(fd, 'agencyFeeType')
+  const feeType = str(fd, 'agencyFeeType') // Option B only: Revaamp sets Option A's fee
   const count = parseInt(str(fd, 'propertyCount'), 10)
   const purpose = str(fd, 'listingPurpose')
   const frequency = str(fd, 'shareFrequency') || 'weekly'
   const agentPhone = str(fd, 'inspectionAgentPhone')
   if (option === 'A') {
-    if (!(feePercent >= 5 && feePercent <= 100)) e.agencyFeePercent = 'Option A’s agency fee is at least 5% of the price.'
     if (agentPhone && agentPhone.replace(/\D/g, '').length < 10) e.inspectionAgentPhone = 'Enter a full phone number or leave it blank.'
     if (fd.get('ownerConsent') !== 'on') e.ownerConsent = 'The owner must appoint Revacom as agent for Option A.'
   }
@@ -103,8 +102,6 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
       ...(option === 'A'
         ? {
             listingPurpose: 'sale',
-            agencyFeeType: 'percent',
-            agencyFeePercent: feePercent,
             inspectionAgent: { name: str(fd, 'inspectionAgentName'), phone: agentPhone },
             ownerConsent: { accepted: true, acceptedAt: new Date() },
           }

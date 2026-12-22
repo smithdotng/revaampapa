@@ -218,7 +218,7 @@ export const AGENCY_OPTIONS: AgencyOption[] = [
     terms: [
       { text: 'Only for properties ', strong: 'for sale' },
       { text: 'Verification and listing fee from ', strong: '₦20,000' },
-      { text: 'You set the agency fee: at least ', strong: '5%', after: ' of the price, paid by the seller' },
+      { text: 'Agency fee set by Revaamp: at least ', strong: '5%', after: ' of the price, paid by the seller' },
       { text: 'Shared by Promoters and Business Partners ', strong: '5 times a month' },
       { text: 'Revaamp administrators handle every enquiry' },
     ],

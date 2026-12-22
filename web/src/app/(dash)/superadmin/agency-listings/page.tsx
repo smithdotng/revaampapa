@@ -7,7 +7,7 @@ import { naira, formatDate, PROPERTY_TYPES } from '@/lib/format'
 import { DashHeader, Panel, EmptyState, StatusPill, Tabs, Stat, StatGrid } from '@/components/dash/ui'
 import { Pager, Actions, QueueItem, DocLink } from '@/components/admin/ui'
 import { Act } from '@/components/admin/Act'
-import { setIntroductionStatus } from '@/actions/admin'
+import { setIntroductionStatus, setIntroductionFee } from '@/actions/admin'
 
 export const metadata: Metadata = { title: 'Agency listings' }
 
@@ -75,7 +75,8 @@ export default async function AgencyListings({ searchParams }: { searchParams: P
                   aside={<StatusPill status={it.status} />}
                   actions={
                     <Actions>
-                      {it.status !== 'approved' && it.status !== 'sold' && <Act action={setIntroductionStatus} id={it._id} extra={{ status: 'approved' }} label="Approve" variant="primary" />}
+                      {it.listingOption === 'A' && it.status !== 'sold' && <Act action={setIntroductionFee} id={it._id} label={it.agencyFeePercent ? 'Change fee' : 'Set agency fee'} variant={it.agencyFeePercent ? undefined : 'primary'} ask={[{ name: 'percent', label: 'Agency fee (% of the price, at least 5)', type: 'number', required: true, defaultValue: String(it.agencyFeePercent || 5) }]} submitLabel="Save fee" />}
+                      {it.status !== 'approved' && it.status !== 'sold' && (it.listingOption !== 'A' || it.agencyFeePercent) && <Act action={setIntroductionStatus} id={it._id} extra={{ status: 'approved' }} label="Approve" variant="primary" />}
                       {it.status === 'approved' && <Act action={setIntroductionStatus} id={it._id} extra={{ status: 'sold' }} label="Mark sold" confirm="Mark this listing as sold?" />}
                       {it.status === 'pending' && <Act action={setIntroductionStatus} id={it._id} extra={{ status: 'rejected' }} label="Decline" variant="danger" ask={[{ name: 'note', label: 'Reason (sent to the promoter)', required: true }]} submitLabel="Decline" />}
                       {it.status !== 'pending' && <Act action={setIntroductionStatus} id={it._id} extra={{ status: 'pending' }} label="Back to review" />}
@@ -86,7 +87,7 @@ export default async function AgencyListings({ searchParams }: { searchParams: P
                     <div><dt className="text-muted">Promoter</dt><dd>{u ? <Link href={href} className="font-medium text-ink hover:text-teal-ink">{u.name}</Link> : 'Deleted account'}{u?.phone && ` · ${u.phone}`}</dd></div>
                     <div><dt className="text-muted">Owner</dt><dd>{it.owner?.name} · {it.owner?.phone}{it.owner?.email && ` · ${it.owner.email}`}</dd></div>
                     <div><dt className="text-muted">{it.listingOption === 'A' ? 'Prices from' : 'Asking price'}</dt><dd>{it.value ? naira(it.value) : 'Not given'}{it.listingPurpose && ` · for ${it.listingPurpose}`}{it.propertyCount > 1 && ` · ${it.propertyCount} properties`}</dd></div>
-                    {it.listingOption && <div><dt className="text-muted">Agency fee (set by promoter)</dt><dd>{feeText(it)}{it.listingOption === 'A' && ' paid by the seller'}{it.ownerConsent?.accepted && ' · owner appointed Revacom'}</dd></div>}
+                    {it.listingOption && <div><dt className="text-muted">Agency fee ({it.listingOption === 'A' ? 'set by Revaamp' : 'set by promoter'})</dt><dd>{feeText(it)}{it.listingOption === 'A' && it.agencyFeePercent && ' paid by the seller'}{it.ownerConsent?.accepted && ' · owner appointed Revacom'}</dd></div>}
                     {it.listingOption === 'A' && it.inspectionAgent?.name && <div><dt className="text-muted">Inspection agent</dt><dd>{it.inspectionAgent.name}{it.inspectionAgent.phone && ` · ${it.inspectionAgent.phone}`}</dd></div>}
                     {it.listingOption === 'B' && !it.agencyFeeType && (it.agencyFeeOwner || it.agencyFeePromoter) && <div><dt className="text-muted">Agency fees (older listing)</dt><dd>Owner pays {it.agencyFeeOwner || 'not stated'} · promoter gets {it.agencyFeePromoter || 'not stated'}</dd></div>}
                     {it.listingOption === 'B' && <div><dt className="text-muted">Enquiries</dt><dd>Handled by the promoter</dd></div>}

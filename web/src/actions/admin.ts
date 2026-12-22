@@ -726,12 +726,27 @@ export async function setPartnerDeposit(fd: FormData): Promise<AdminResult> {
   return ok(status === 'confirmed' ? 'Deposit marked as received.' : status === 'refunded' ? 'Deposit marked as refunded.' : 'Deposit set back to pending.')
 }
 
+/** Option A: Revaamp sets the agency fee (at least 5% of the price). */
+export async function setIntroductionFee(fd: FormData): Promise<AdminResult> {
+  const { doc: it, err } = await load(Models.PropertyIntroduction, fd, 'listing')
+  if (!it) return err!
+  if (it.listingOption !== 'A') return fail('Promoters set the agency fee on Option B listings.')
+  const pct = parseFloat(str(fd, 'percent'))
+  if (!(pct >= 5 && pct <= 100)) return fail('Option A’s agency fee is at least 5% of the price.')
+  it.agencyFeeType = 'percent'
+  it.agencyFeePercent = pct
+  await it.save()
+  refresh('/superadmin/agency-listings')
+  return ok(`Agency fee set to ${pct}%.`)
+}
+
 /** Agency Scheme listings that promoters submitted (Option A / Option B): move them through review. */
 export async function setIntroductionStatus(fd: FormData): Promise<AdminResult> {
   const { doc: it, err } = await load(Models.PropertyIntroduction, fd, 'listing')
   if (!it) return err!
   const status = str(fd, 'status')
   if (!['pending', 'approved', 'rejected', 'sold'].includes(status)) return fail('Unknown status.')
+  if (status === 'approved' && it.listingOption === 'A' && !it.agencyFeePercent) return fail('Set the agency fee before approving an Option A listing.')
   it.status = status
   if (str(fd, 'note')) it.adminNote = str(fd, 'note')
   await it.save()
