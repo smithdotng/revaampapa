@@ -64,12 +64,14 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
   const option = str(fd, 'listingOption')
   if (option !== 'A' && option !== 'B') e.listingOption = 'Choose Option A or Option B.'
   const feePercent = parseFloat(str(fd, 'agencyFeePercent'))
+  const feeAmount = parseFloat(str(fd, 'agencyFeeAmount'))
+  const feeType = option === 'A' ? 'percent' : str(fd, 'agencyFeeType')
   const count = parseInt(str(fd, 'propertyCount'), 10)
   const purpose = str(fd, 'listingPurpose')
   const frequency = str(fd, 'shareFrequency') || 'weekly'
   const agentPhone = str(fd, 'inspectionAgentPhone')
   if (option === 'A') {
-    if (!(feePercent >= 5)) e.agencyFeePercent = 'Option A’s agency fee is at least 5% of the price.'
+    if (!(feePercent >= 5 && feePercent <= 100)) e.agencyFeePercent = 'Option A’s agency fee is at least 5% of the price.'
     if (agentPhone && agentPhone.replace(/\D/g, '').length < 10) e.inspectionAgentPhone = 'Enter a full phone number or leave it blank.'
     if (fd.get('ownerConsent') !== 'on') e.ownerConsent = 'The owner must appoint Revacom as agent for Option A.'
   }
@@ -77,6 +79,9 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
     if (!['sale', 'lease'].includes(purpose)) e.listingPurpose = 'Is it for sale or lease?'
     if (!(count >= 1 && count <= 5)) e.propertyCount = 'Between 1 and 5 properties.'
     if (!['weekly', 'twice_weekly'].includes(frequency)) e.shareFrequency = 'Choose how often it’s shared.'
+    if (feeType !== 'percent' && feeType !== 'fixed') e.agencyFeeType = 'Choose a percentage or a fixed amount.'
+    else if (feeType === 'percent' && !(feePercent > 0 && feePercent <= 100)) e.agencyFeePercent = 'Enter the agency fee as a percentage, up to 100.'
+    else if (feeType === 'fixed' && !(feeAmount > 0)) e.agencyFeeAmount = 'Enter the agency fee in naira.'
   }
   const docs = fd.getAll('documents').filter(hasFile) as UploadInput[]
   if (docs.length > 6) e.documents = 'Up to 6 files.'
@@ -98,6 +103,7 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
       ...(option === 'A'
         ? {
             listingPurpose: 'sale',
+            agencyFeeType: 'percent',
             agencyFeePercent: feePercent,
             inspectionAgent: { name: str(fd, 'inspectionAgentName'), phone: agentPhone },
             ownerConsent: { accepted: true, acceptedAt: new Date() },
@@ -105,8 +111,8 @@ export async function introduceProperty(_p: FormState, fd: FormData): Promise<Fo
         : {
             listingPurpose: purpose,
             propertyCount: count,
-            agencyFeeOwner: str(fd, 'agencyFeeOwner'),
-            agencyFeePromoter: str(fd, 'agencyFeePromoter'),
+            agencyFeeType: feeType,
+            ...(feeType === 'percent' ? { agencyFeePercent: feePercent } : { agencyFeeAmount: Math.round(feeAmount) }),
             shareFrequency: frequency,
           }),
       status: 'pending',

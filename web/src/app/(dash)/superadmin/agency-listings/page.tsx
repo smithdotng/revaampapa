@@ -14,6 +14,13 @@ export const metadata: Metadata = { title: 'Agency listings' }
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type SP = { status?: string; option?: string; page?: string }
 
+/** "5% (₦2,500,000)" or "₦500,000", from what the promoter set */
+function feeText(it: any) {
+  if (it.agencyFeeType === 'fixed' && it.agencyFeeAmount) return naira(it.agencyFeeAmount)
+  if (it.agencyFeePercent) return `${it.agencyFeePercent}%${it.value ? ` (${naira(Math.round((it.value * it.agencyFeePercent) / 100))})` : ''}`
+  return 'Not set'
+}
+
 export default async function AgencyListings({ searchParams }: { searchParams: Promise<SP> }) {
   await requireAdmin()
   const sp = await searchParams
@@ -79,9 +86,10 @@ export default async function AgencyListings({ searchParams }: { searchParams: P
                     <div><dt className="text-muted">Promoter</dt><dd>{u ? <Link href={href} className="font-medium text-ink hover:text-teal-ink">{u.name}</Link> : 'Deleted account'}{u?.phone && ` · ${u.phone}`}</dd></div>
                     <div><dt className="text-muted">Owner</dt><dd>{it.owner?.name} · {it.owner?.phone}{it.owner?.email && ` · ${it.owner.email}`}</dd></div>
                     <div><dt className="text-muted">{it.listingOption === 'A' ? 'Prices from' : 'Asking price'}</dt><dd>{it.value ? naira(it.value) : 'Not given'}{it.listingPurpose && ` · for ${it.listingPurpose}`}{it.propertyCount > 1 && ` · ${it.propertyCount} properties`}</dd></div>
-                    {it.listingOption === 'A' && <div><dt className="text-muted">Agency fee</dt><dd>{it.agencyFeePercent}% paid by the seller{it.ownerConsent?.accepted && ' · owner appointed Revacom'}</dd></div>}
+                    {it.listingOption && <div><dt className="text-muted">Agency fee (set by promoter)</dt><dd>{feeText(it)}{it.listingOption === 'A' && ' paid by the seller'}{it.ownerConsent?.accepted && ' · owner appointed Revacom'}</dd></div>}
                     {it.listingOption === 'A' && it.inspectionAgent?.name && <div><dt className="text-muted">Inspection agent</dt><dd>{it.inspectionAgent.name}{it.inspectionAgent.phone && ` · ${it.inspectionAgent.phone}`}</dd></div>}
-                    {it.listingOption === 'B' && <div><dt className="text-muted">Agency fees</dt><dd>Owner pays {it.agencyFeeOwner || 'not stated'} · promoter gets {it.agencyFeePromoter || 'not stated'}</dd></div>}
+                    {it.listingOption === 'B' && !it.agencyFeeType && (it.agencyFeeOwner || it.agencyFeePromoter) && <div><dt className="text-muted">Agency fees (older listing)</dt><dd>Owner pays {it.agencyFeeOwner || 'not stated'} · promoter gets {it.agencyFeePromoter || 'not stated'}</dd></div>}
+                    {it.listingOption === 'B' && <div><dt className="text-muted">Enquiries</dt><dd>Handled by the promoter</dd></div>}
                     {it.listingOption === 'B' && <div><dt className="text-muted">Sharing</dt><dd>{it.shareFrequency === 'twice_weekly' ? 'Twice a week (₦10,000 extra weekly)' : 'Once a week'}</dd></div>}
                     {it.description && <div className="sm:col-span-2"><dt className="text-muted">Notes</dt><dd className="text-ink-2">{it.description}</dd></div>}
                     {it.adminNote && <div className="sm:col-span-2"><dt className="text-muted">Admin note</dt><dd className="text-ink-2">{it.adminNote}</dd></div>}

@@ -213,11 +213,12 @@ export const AGENCY_OPTIONS: AgencyOption[] = [
   {
     key: 'A',
     name: 'Option A',
-    forWhom: 'Estates and special projects',
-    summary: 'For estates and special projects. Revaamp handles every enquiry.',
+    forWhom: 'For sale only: estates and special projects',
+    summary: 'For estates and special projects for sale. Revaamp handles every enquiry.',
     terms: [
+      { text: 'Only for properties ', strong: 'for sale' },
       { text: 'Verification and listing fee from ', strong: '₦20,000' },
-      { text: 'Agency fee of at least ', strong: '5%', after: ' of the price, paid by the seller' },
+      { text: 'You set the agency fee: at least ', strong: '5%', after: ' of the price, paid by the seller' },
       { text: 'Shared by Promoters and Business Partners ', strong: '5 times a month' },
       { text: 'Revaamp administrators handle every enquiry' },
     ],
@@ -226,12 +227,14 @@ export const AGENCY_OPTIONS: AgencyOption[] = [
     key: 'B',
     name: 'Option B',
     forWhom: 'Properties for sale or lease',
-    summary: 'For properties for sale or lease, up to 5 per listing.',
+    summary: 'For properties for sale or lease, up to 5 per listing. You handle every enquiry.',
     terms: [
       { text: 'Listing fee from ', strong: '₦10,000', after: ' for up to 5 properties' },
       { text: 'Promotion and marketing fee of ', strong: '₦10,000 a month' },
       { text: 'Shared by Promoters and Business Partners ', strong: 'once a week' },
       { text: 'Twice a week for an extra ₦10,000 weekly' },
+      { text: 'You set the agency fee, as a percentage or a fixed amount' },
+      { text: 'Every enquiry is handled by ', strong: 'you', after: ', the promoter who listed it' },
     ],
   },
 ]

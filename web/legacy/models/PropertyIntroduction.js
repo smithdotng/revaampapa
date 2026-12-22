@@ -28,7 +28,10 @@ const propertyIntroductionSchema = new mongoose.Schema({
     listingOption: { type: String, enum: ['A', 'B'] },
     listingPurpose: { type: String, enum: ['sale', 'lease'] },
     propertyCount: Number,
+    // Agency fee the promoter sets: a percentage of the price (Option A: at least 5%) or a fixed amount (Option B only)
+    agencyFeeType: { type: String, enum: ['percent', 'fixed'] },
     agencyFeePercent: Number,
+    agencyFeeAmount: Number,
     agencyFeeOwner: String,
     agencyFeePromoter: String,
     shareFrequency: { type: String, enum: ['weekly', 'twice_weekly'] },

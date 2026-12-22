@@ -1,7 +1,7 @@
 import { requireRole, plain } from '@/lib/guard'
 import { Models } from '@/lib/legacy'
 import { earnBase, referralLinks, type EarnRole } from '@/lib/earn'
-import { formatDate } from '@/lib/format'
+import { formatDate, naira } from '@/lib/format'
 import { DashHeader, Tabs, Panel, StatusPill, EmptyState } from '@/components/dash/ui'
 import { CopyLink } from '@/components/dash/client'
 import { IntroducePropertyForm, IntroduceBuyerForm, IntroduceHotelForm } from './IntroduceForms'
@@ -62,7 +62,7 @@ export async function EarnIntroduce({ role, kind, option }: { role: EarnRole; ki
                 <li key={h._id} className="flex items-center gap-3 px-5 py-3.5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{h.title || h.buyer?.name || h.name}</p>
-                    <p className="text-xs text-muted">{h.listingOption && <span className="font-semibold text-ink-2">Option {h.listingOption} · </span>}{formatDate(h.createdAt)}</p>
+                    <p className="text-xs text-muted">{h.listingOption && <span className="font-semibold text-ink-2">Option {h.listingOption}{h.agencyFeeType === 'fixed' && h.agencyFeeAmount ? ` · ${naira(h.agencyFeeAmount)} fee` : h.agencyFeePercent ? ` · ${h.agencyFeePercent}% fee` : ''} · </span>}{formatDate(h.createdAt)}</p>
                   </div>
                   <StatusPill status={h.status} />
                 </li>

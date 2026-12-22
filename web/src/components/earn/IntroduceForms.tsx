@@ -14,8 +14,17 @@ export function IntroducePropertyForm({ defaultOption }: { defaultOption?: 'A' |
   const [busy, setBusy] = useState(false)
   const v = s.values || {}; const e = s.fieldErrors || {}
   const [option, setOption] = useState<'A' | 'B' | ''>((v.listingOption as 'A' | 'B') || defaultOption || '')
+  // live agency fee estimate, read from the form as the promoter types
+  const [fee, setFee] = useState({ price: Number(v.propertyValue) || 0, type: v.agencyFeeType || 'percent', percent: Number(v.agencyFeePercent) || 5, amount: Number(v.agencyFeeAmount) || 0 })
+  const readFee = (f: HTMLFormElement) => {
+    const val = (n: string) => (f.elements.namedItem(n) as HTMLInputElement | null)?.value ?? ''
+    setFee({ price: Number(val('propertyValue')) || 0, type: val('agencyFeeType') || 'percent', percent: Number(val('agencyFeePercent')) || 0, amount: Number(val('agencyFeeAmount')) || 0 })
+  }
+  const feeType = option === 'A' ? 'percent' : fee.type
+  const feeNaira = feeType === 'percent' ? (fee.price && fee.percent ? Math.round((fee.price * fee.percent) / 100) : 0) : fee.amount
+  const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
   return (
-    <form action={action} onSubmit={(ev) => { ev.preventDefault(); submitWithUploads(new FormData(ev.currentTarget), action, setBusy) }} className={card}>
+    <form action={action} onChange={(ev) => readFee(ev.currentTarget)} onSubmit={(ev) => { ev.preventDefault(); submitWithUploads(new FormData(ev.currentTarget), action, setBusy) }} className={card}>
       <FormAlert error={s.error} />
       <fieldset className="grid gap-3">
         <legend className="t-3">Listing option</legend>
@@ -26,7 +35,7 @@ export function IntroducePropertyForm({ defaultOption }: { defaultOption?: 'A' |
               <input type="radio" name="listingOption" value={o.key} required checked={option === o.key} onChange={() => setOption(o.key)} className="mt-1 size-4 accent-[var(--color-lagoon)]" />
               <span>
                 <span className="block font-semibold">{o.name}: {o.forWhom}</span>
-                <span className="mt-1 block text-sm text-ink-2">{o.key === 'A' ? 'Listing fee from ₦20,000. Seller pays at least 5% agency fee. Shared 5 times a month; Revaamp handles enquiries.' : 'Listing fee from ₦10,000 for up to 5 properties, plus ₦10,000 a month. Shared once a week.'}</span>
+                <span className="mt-1 block text-sm text-ink-2">{o.key === 'A' ? 'For sale only. Listing fee from ₦20,000. You set the agency fee, at least 5%, paid by the seller. Revaamp handles every enquiry.' : 'For sale or lease. Listing fee from ₦10,000 for up to 5 properties, plus ₦10,000 a month. You set the agency fee and handle every enquiry.'}</span>
               </span>
             </label>
           ))}
@@ -45,17 +54,35 @@ export function IntroducePropertyForm({ defaultOption }: { defaultOption?: 'A' |
         <div className="grid gap-5 sm:grid-cols-2">
           <Select label="For sale or lease" name="listingPurpose" required options={[['sale', 'For sale'], ['lease', 'For lease']]} defaultValue={v.listingPurpose} error={e.listingPurpose} />
           <Field label="Number of properties" name="propertyCount" type="number" min={1} max={5} required defaultValue={v.propertyCount || '1'} error={e.propertyCount} hint="Up to 5 under one listing fee" />
-          <Field label="Agency fee payable by the owner" name="agencyFeeOwner" optional defaultValue={v.agencyFeeOwner} placeholder="e.g. 5% or ₦500,000" />
-          <Field label="Agency fee payable to you" name="agencyFeePromoter" optional defaultValue={v.agencyFeePromoter} placeholder="e.g. 2%" />
           <Select label="How often it’s shared" name="shareFrequency" required options={[['weekly', 'Once a week (included)'], ['twice_weekly', 'Twice a week (₦10,000 extra weekly)']]} defaultValue={v.shareFrequency || 'weekly'} error={e.shareFrequency} />
         </div>
       )}
       {option === 'A' && (
-        <div className="grid gap-5 sm:grid-cols-3">
-          <Field label="Agency fee (% of price)" name="agencyFeePercent" type="number" min={5} step="0.5" required defaultValue={v.agencyFeePercent || '5'} error={e.agencyFeePercent} hint="At least 5%, paid by the seller" />
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Inspection agent" name="inspectionAgentName" optional defaultValue={v.inspectionAgentName} />
           <Field label="Inspection agent’s phone" name="inspectionAgentPhone" type="tel" optional defaultValue={v.inspectionAgentPhone} error={e.inspectionAgentPhone} />
         </div>
+      )}
+      {option && (
+        <fieldset className="grid gap-4 rounded-[var(--radius-md)] border border-line-2 bg-white p-5">
+          <legend className="px-1 font-semibold">Agency fee for this listing</legend>
+          <p className="-mt-1 text-sm text-ink-2">{option === 'A' ? 'Set the fee the seller pays when it sells. Option A’s fee is at least 5% of the price.' : 'Set the fee for this listing. You handle every enquiry, so agree it with the owner first.'}</p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {option === 'B' && (
+              <Select label="Charge it as" name="agencyFeeType" required options={[['percent', 'A percentage of the price'], ['fixed', 'A fixed amount']]} defaultValue={v.agencyFeeType || 'percent'} error={e.agencyFeeType} />
+            )}
+            {feeType === 'percent' ? (
+              <Field key="pct" label="Agency fee (% of the price)" name="agencyFeePercent" type="number" min={option === 'A' ? 5 : 0.5} max={100} step="0.5" required defaultValue={v.agencyFeePercent || '5'} error={e.agencyFeePercent} hint={option === 'A' ? 'At least 5%' : undefined} />
+            ) : (
+              <Field key="amt" label="Agency fee (₦)" name="agencyFeeAmount" type="number" min={1} step="1" required defaultValue={v.agencyFeeAmount} error={e.agencyFeeAmount} placeholder="e.g. 500000" />
+            )}
+          </div>
+          <p className="text-sm" aria-live="polite">
+            {feeNaira > 0
+              ? <>Agency fee: <strong>{naira(feeNaira)}</strong>{feeType === 'percent' && <> ({fee.percent}% of {naira(fee.price)})</>}{option === 'B' && fee.price > 0 && feeType === 'fixed' && <> ({((feeNaira / fee.price) * 100).toFixed(1)}% of the price)</>}</>
+              : feeType === 'percent' ? <span className="text-muted">Enter the price above to see the fee in naira.</span> : null}
+          </p>
+        </fieldset>
       )}
       <TextArea label="Anything else we should know" name="propertyDescription" optional rows={3} defaultValue={v.propertyDescription} />
 
