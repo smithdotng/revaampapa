@@ -10,6 +10,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ['Partner hotels', '/hotels'],
       ['Projects', '/projects'],
       ['How it works', '/how-it-works'],
+      ['How-to videos', '/how-to'],
       ['Blog', '/blog'],
     ],
   },

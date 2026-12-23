@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const u = (p: string) => `${SITE.url}${p}`
   const { properties, hotels, blogs } = await sitemapEntries()
-  const fixed = ['/', '/properties', '/hotels', '/projects', '/how-it-works', '/blog', '/about', '/contact', '/join',
+  const fixed = ['/', '/properties', '/hotels', '/projects', '/how-it-works', '/how-to', '/blog', '/about', '/contact', '/join',
     '/promoter/register', '/register', '/business-partner/register', '/partner-hotel/register',
     '/project-subscriber/register', '/solicitor/register', '/solicitor/hectare/register', '/architect/register', '/terms', '/privacy', '/cookies']
   return [

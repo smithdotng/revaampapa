@@ -275,6 +275,40 @@ export const FAQ: { q: string; a: string }[] = [
   },
 ]
 
+/** How-to videos shown on /how-to. Add a new entry to add a video to the gallery. */
+export type HowToVideo = {
+  slug: string
+  title: string
+  summary: string
+  src: string
+  poster: string
+  duration: string
+  audience: string
+  /** What the video shows, step by step: also the text version for anyone who can't watch */
+  steps: string[]
+  cta?: { label: string; href: string }
+}
+export const HOW_TO_VIDEOS: HowToVideo[] = [
+  {
+    slug: 'list-a-property',
+    title: 'How to list a property on Revaamp',
+    summary: 'Six steps, all from your phone: register as a promoter, choose Option A or Option B, add the property and owner, and submit.',
+    src: '/videos/how-to-list-a-property.mp4',
+    poster: '/videos/how-to-list-a-property.jpg',
+    duration: '1:03',
+    audience: 'Promoters',
+    steps: [
+      'Register free as a Revaamp Promoter at revaampapa.com/promoter/register.',
+      'Open List & introduce on your dashboard, or tap List under Option A or B on the Agency Scheme panel.',
+      'Choose Option A (for sale only: Revaamp sets the agency fee and handles enquiries) or Option B (for sale or lease: you set the agency fee and handle enquiries).',
+      'Add the property details: what it is, location and price. On Option B, add sale or lease, how often it’s shared and your agency fee.',
+      'Add the owner’s name and phone, and photos or documents. On Option A, the owner appoints Revacom Limited as agent.',
+      'Submit. Revaamp contacts the owner within 48 hours to confirm the fee, verifies the property and lists it. Track it on your dashboard and share it to earn.',
+    ],
+    cta: { label: 'Become a promoter — free', href: '/promoter/register' },
+  },
+]
+
 export const NAV = [
   { label: 'Properties', href: '/properties' },
   { label: 'Hotels', href: '/hotels' },

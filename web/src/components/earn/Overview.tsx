@@ -62,6 +62,7 @@ export async function EarnOverview({ role }: { role: EarnRole }) {
       >
         <AgencyOptions listHref={`${base}/submit-property`} compact />
         <p className="mt-4 rounded-[var(--radius-md)] bg-mist px-4 py-3 text-sm font-medium text-lagoon">Meanwhile, you can earn agency fees as a Promoter even without introducing property buyers and sellers.</p>
+        <p className="mt-3 text-sm"><Link href="/how-to#list-a-property" className="font-medium text-teal-ink hover:text-ink">Watch the 1-minute video: how to list a property</Link></p>
       </Panel>
 
       <Panel className="mt-6" title="Your sign-up links" intro="Anyone who registers through these is credited to you.">

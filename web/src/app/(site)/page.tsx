@@ -82,6 +82,7 @@ export default async function Home() {
               <Link href="/promoter/register" className="btn btn-primary">Become a promoter — free</Link>
               <Link href="/contact" className="btn btn-ghost">Ask about listing</Link>
             </div>
+            <p className="mt-5"><Link href="/how-to#list-a-property" className="link font-medium">Watch the 1-minute video: how to list a property</Link></p>
           </div>
           <AgencyOptions />
         </div>
