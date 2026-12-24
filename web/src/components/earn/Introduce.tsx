@@ -12,7 +12,7 @@ type Kind = 'property' | 'buyer' | 'hotel'
 const COPY: Record<Kind, { title: string; intro: string; earn: string }> = {
   property: { title: 'List a property', intro: 'Sign up an owner, developer or agent under Option A or Option B of the Revaamp Agency Scheme. We handle verification and listing.', earn: 'You earn 40% of the agency fee when it sells.' },
   buyer: { title: 'Introduce a buyer', intro: 'Know someone looking to buy or rent? We’ll match them with verified properties.', earn: 'You earn 90% of the agency fee from the buyer, plus 50% from the seller.' },
-  hotel: { title: 'Introduce a hotel', intro: 'Our team contacts the hotel and takes them through partnership.', earn: 'You earn 30% of the commission the hotel pays Revaamp.' },
+  hotel: { title: 'Introduce a hotel', intro: 'Our team contacts the hotel and takes them through partnership.', earn: 'You earn 30% of the aggregation fee on every Premium Discount off-take contract from the hotel.' },
 }
 
 export async function EarnIntroduce({ role, kind, option }: { role: EarnRole; kind: Kind; option?: string }) {

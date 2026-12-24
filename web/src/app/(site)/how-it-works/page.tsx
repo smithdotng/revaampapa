@@ -31,7 +31,7 @@ const TRACKS: Track[] = [
     steps: [
       ['Join free', 'Promoter accounts are approved instantly — no fee.'],
       ['Share your links', 'Your dashboard gives you referral links to share on WhatsApp and social media.'],
-      ['Earn', 'Introduce a property: 40% of the agency fee. Introduce a buyer: 90% from the buyer plus 50% from the seller. Introduce a promoter: 70% residual income.'],
+      ['Earn', 'Option A listing: 40% of the agency fee. Buyer for an Option A property: 90% of the fee from the buyer plus 50% from the seller. Option B listing: the agency fee you agree with the owner. Introduce a promoter: 70% of the administrative fee they pay on every agency fee they earn.'],
     ],
     note: 'Agency Scheme income carries a 10% administrative fee; other programme income carries 3.5%.',
     cta: ['Become a promoter — free', '/promoter/register'],

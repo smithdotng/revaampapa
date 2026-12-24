@@ -10,12 +10,15 @@ export function AuthShell({
   aside,
   children,
   wide = false,
+  help,
 }: {
   title: string
   intro?: ReactNode
   aside: ReactNode
   children: ReactNode
   wide?: boolean
+  /** Replaces the default "Need help? Call…" line under the panel */
+  help?: ReactNode
 }) {
   return (
     <div className="wrap grid grid-cols-1 gap-10 py-10 md:py-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
@@ -26,10 +29,14 @@ export function AuthShell({
       </div>
       <aside className="relative overflow-hidden rounded-[var(--radius-xl)] bg-lagoon p-8 text-white md:p-10 lg:sticky lg:top-24 lg:self-start">
         {aside}
-        <p className="relative mt-8 border-t border-white/15 pt-6 text-sm text-white/75">
-          Need help? Call{' '}
-          {SITE.phones.map((p, i) => <span key={p}>{i > 0 && ' or '}<a href={telHref(p)} className="font-semibold text-white underline-offset-2 hover:underline">{p}</a></span>)}
-        </p>
+        <div className="relative mt-8 border-t border-white/15 pt-6 text-sm text-white/75">
+          {help ?? (
+            <p>
+              Need help? Call{' '}
+              {SITE.phones.map((p, i) => <span key={p}>{i > 0 && ' or '}<a href={telHref(p)} className="font-semibold text-white underline-offset-2 hover:underline">{p}</a></span>)}
+            </p>
+          )}
+        </div>
         <RoofMark className="pointer-events-none absolute -bottom-8 -right-8 w-40 opacity-10" dark="#ffffff" />
       </aside>
     </div>

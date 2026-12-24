@@ -56,13 +56,14 @@ export const ROLES: Role[] = [
     figure: '90%',
     figureLabel: 'of the buyer’s agency fee',
     benefits: [
-      'Introduce a property for sale: 40% of the agency fee',
-      'Introduce a buyer: 90% of the fee from the buyer, plus 50% from the seller',
-      'Introduce a promoter: 70% residual income each time they earn',
-      'Partner hotel onboarding: 30% of the commission',
-      'Hotel room off-takes: share 20% of the profit on lots you fund',
-      'Introduce a building materials Partner Vendor: earn commission on their sales',
-      'Business Partner referral: ₦10,000 · Sub-aggregator referral: ₦25,000',
+      'List a property for sale under Option A (estates and projects only): 40% of the agency fee payable by the property owner',
+      'Introduce a buyer for a property listed under Option A: 90% of the agency fee from the buyer, plus 50% of the agency fee from the seller',
+      'List a property for sale or lease under Option B: earn the agency fee payable by the property owner, as agreed between you and the owner',
+      'Introduce a promoter: residual income of 70% of the administrative fee they pay on every agency fee they earn, and 10% of the administrative fee on every income they make from Revaamp Premium Discount forward and supply contracts',
+      'Introduce a Partner Hotel: 30% of the aggregation fee on every Premium Discount off-take contract from the hotel',
+      'Introduce a Partner Vendor: 30% of the aggregation fee on every Premium Discount off-take contract from the vendor',
+      'Introduce a Revaamp Business Partner: 50% of their registration fee and 50% of their yearly renewal fee',
+      'Introduce a Revaamp Sub-aggregator: 50% of their registration fee and 50% of their yearly renewal fee',
     ],
     cta: { label: 'Become a promoter — free', href: '/promoter/register' },
     group: 'earn',
@@ -238,6 +239,10 @@ export const AGENCY_OPTIONS: AgencyOption[] = [
     ],
   },
 ]
+/** WhatsApp help lines for promoters (messages only) */
+export const PROMOTER_WHATSAPP = ['0802 268 0636', '0915 867 1211']
+export const waHref = (p: string) => `https://wa.me/234${p.replace(/\D/g, '').replace(/^0/, '')}`
+
 export const AGENCY_NOTE = 'Fees are in naira or the equivalent in any local currency. Every listing goes through a Revaamp Promoter.'
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
